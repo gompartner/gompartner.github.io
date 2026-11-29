@@ -543,7 +543,7 @@ function drawTaeguk(t) {
   for (const st of GSTR) drawStroke(st, t);
   for (const [half, col, dk, t0] of [['red', '205,46,58', '160,24,38', .1], ['blue', '0,71,160', '0,42,115', .9]]) { if (t < t0) continue;
     g.save(); g.beginPath(); OUT[half].forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.clip();
-    const base = cl((t - t0 - .15) / .8); if (base > 0) { g.globalCompositeOperation = 'multiply'; g.fillStyle = `rgba(${col},${.13 * base})`; g.fill(); }
+    const base = cl((t - t0 - .15) / .8); if (base > 0) { g.globalCompositeOperation = 'multiply'; g.fillStyle = `rgba(${col},${.24 * base})`; g.fill(); }
     for (const st of TGS[half]) drawStroke(st, t);
     g.restore();
     const e = cl((t - t0 - .9) / .5); if (e > 0) { g.save(); g.globalCompositeOperation = 'multiply'; g.strokeStyle = `rgba(${dk},${.16 * e})`; g.lineWidth = 3 * S; g.lineJoin = 'round'; g.beginPath(); OUT[half].forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.stroke(); g.restore(); } }
@@ -596,7 +596,7 @@ async function initSec(i, gate) {
     const [bO, fl, m4] = await Promise.all([load(WIDE ? 's4w/obj.png' : 's4/obj.png'), load('flybf.webp'), fetch(WIDE ? 's4w/meta.json' : 's4/meta.json').then(r => r.json())]); fly = fl; meta4 = m4;
     const H4 = s.h, tcv = document.createElement('canvas'); tcv.width = DW4; tcv.height = H4; g = tcv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, DW4, H4); drawTaeguk(99);
     const TGd = g.getImageData(0, 0, DW4, H4).data, p4 = pxs(P, DW4, H4), b4 = pxs(B, DW4, H4), OB = pxs(bO, DW4, H4), KI = new Float32Array(DW4 * H4);
-    for (let q = 0, j = 0; q < KI.length; q++, j += 4) KI[q] = Math.max(OB[j] / 255, cl((Math.abs(p4[j] - b4[j]) + Math.abs(p4[j + 1] - b4[j + 1]) + Math.abs(p4[j + 2] - b4[j + 2]) - 12) / 70));
+    for (let q = 0, j = 0; q < KI.length; q++, j += 4) KI[q] = OB[j] / 255;   // 꽃 자리는 마스크 하나로만 정한다(주변 번짐까지 남기면 꽃 둘레에 흰 테가 생긴다)
     tgv = document.createElement('canvas'); tgv.width = DW4; tgv.height = H4; tgx = tgv.getContext('2d'); tint = [TGd, KI]; }
   if (gate) await gate(i);
   s.imgB = B; s.part = makePart(P, B, T, s.w, s.h, [{ y0: 0, y1: 1, dur: (i === I4 ? 4.2 : 2.2) * (REC ? .8 : 1), pre: (i === I4 ? 1.8 : 0) * (REC ? .8 : 1) }], tint);
