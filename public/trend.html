@@ -347,7 +347,9 @@ html.ptx .hero h1 span i { transform: none; }
    스크롤하는 동안 화면에 고정되고(sticky), 스크롤 위치에 맞춰 장면이 진행된다. 색 면은 Build Run Care에만 쓴다(사이트 색 규칙) */
 .stg { position: relative; z-index: 2; height: 260vh; }
 .stg-in { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: grid; place-items: center; }
-.stg-b { background: #1f43d6; color: #fff; } .stg-r { background: #f3f1ec; color: #0b0b0b; } .stg-c { background: #f2c230; color: #121008; }
+/* 11-30 대표 지적(앞 장면 밑으로 색 띠가 딱 잘려 올라옴): 색 면은 장면이 화면에 들어오는 동안 검정에서 서서히 차오르고, 나갈 때 다시 검정으로 빠진다 */
+.stg { background: transparent; } .stg-in { isolation: isolate; } .stg-in::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--c); opacity: var(--a, 0); pointer-events: none; }
+.stg-b { --c: #1f43d6; color: #fff; } .stg-r { --c: #f3f1ec; color: #0b0b0b; } .stg-c { --c: #f2c230; color: #121008; }
 .stg-cv { position: absolute; inset: 0; width: 100%; height: 100%; }
 .stg-k { position: absolute; left: clamp(16px, 4vw, 56px); top: 96px; font: 700 13px/1 ui-monospace, Menlo, monospace; letter-spacing: .24em; opacity: .8; }
 .stg-w { position: absolute; left: clamp(16px, 4vw, 56px); top: 120px; font-size: clamp(84px, min(15vw, 26vh), 240px); font-weight: 800; letter-spacing: -.065em; line-height: .9; opacity: 0; }
@@ -361,7 +363,7 @@ html.ptx .hero h1 span i { transform: none; }
 .stg-num { position: absolute; right: clamp(16px, 5vw, 80px); top: 110px; text-align: right; }
 .stg-num b { display: block; font-size: clamp(56px, min(11vw, 17vh), 190px); font-weight: 800; letter-spacing: -.05em; line-height: 1; font-variant-numeric: tabular-nums; }
 .stg-num span { font: 700 14px/1 ui-monospace, Menlo, monospace; letter-spacing: .12em; opacity: .7; }
-.rc { position: absolute; left: 50%; bottom: clamp(120px, 20vh, 220px); width: min(84vw, 1000px); transform: translateX(-50%); }
+.rc { position: absolute; left: 50%; bottom: clamp(120px, 20vh, 220px); width: min(84vw, 1000px, 84vh); transform: translateX(-50%); }
 .rc .ax { stroke: #0b0b0b; stroke-width: 2; }
 .rc .b { fill: #0b0b0b; transform-box: fill-box; transform-origin: bottom; transform: scaleY(clamp(0, calc((var(--p, 0) - .16 - var(--i) * .012) * 4), 1)); }
 .rc .b:last-child { fill: #1f43d6; }
@@ -380,7 +382,7 @@ html.ptx .hero h1 span i { transform: none; }
 .ch .copy h2, .ch .copy .kick { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 header.on-stage { background: none; color: var(--stg-fg, #fff); }
 header.on-stage a { color: inherit; }
-@media (prefers-reduced-motion: reduce) { .stg { height: auto; } .stg-in { position: relative; } .stg-w { opacity: 1; } .stg-s, .stg-chips li { opacity: 1 !important; transform: none !important; } .wf * { stroke-dashoffset: 0; } .rc .b { transform: none; } .rc .ln { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .stg-in::before { opacity: 1; } .stg { height: auto; } .stg-in { position: relative; } .stg-w { opacity: 1; } .stg-s, .stg-chips li { opacity: 1 !important; transform: none !important; } .wf * { stroke-dashoffset: 0; } .rc .b { transform: none; } .rc .ln { stroke-dashoffset: 0; } }
 </style>
 <style>
 /* 11-30 마지막 9칸을 색 면으로(대표 "컬러풀하게, 동적으로"): 앞 장면의 세 색(Build 파랑, Run 종이색, Care 노랑)을 줄마다 겹치지 않게 놓고,
@@ -1248,8 +1250,9 @@ function frame(now){
  const t=now/1000;let tone=null;
  for(const s of S){
   const r=s.el.getBoundingClientRect(),span=r.height-innerHeight,p=C(-r.top/Math.max(1,span));
-  if(r.top<=68&&r.bottom>=68)tone=s.key;
-  s.vis=r.bottom>0&&r.top<innerHeight;if(!s.vis)continue;
+  s.vis=r.bottom>0&&r.top<innerHeight;
+  const A=Math.min(C(1-r.top/(innerHeight*.6)),C((r.bottom-innerHeight*.75)/(innerHeight*.6)));s.el.style.setProperty('--a',A.toFixed(3));if(A>.35)tone=s.key;
+  if(!s.vis)continue;
   s.el.style.setProperty('--p',p.toFixed(4));s.el.style.setProperty('--sub',C((p-.62)*5).toFixed(3));
   if(s.W!==innerWidth||s.H!==innerHeight)size(s);
   const c=s.ctx;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,s.W,s.H);
