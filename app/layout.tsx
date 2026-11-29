@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import localFont from "next/font/local";
 import Script from "next/script";
 import { lookRedirectScript } from "@/lib/look";
 import { firstTouchScript } from "@/lib/attribution";
@@ -15,13 +14,10 @@ import { siteUrl } from "@/lib/site";
 
 // 실사용 글리프만 담은 서브셋(152KB) — 원본 2MB는 assets/fonts에 보관,
 // 콘텐츠에 새 글자가 생기면 `python3 scripts/subset_font.py`로 재생성
-const pretendard = localFont({
-  src: "../assets/fonts/PretendardVariable.subset.woff2",
-  variable: "--font-pretendard",
-  display: "swap",
-  weight: "100 900",
-  fallback: ["-apple-system", "BlinkMacSystemFont", "Apple SD Gothic Neo", "Segoe UI", "sans-serif"],
-});
+// 11-30 대표 "속도 최적화 100 목표": 글꼴(약 250KB)을 첫 화면과 함께 받으면 휴대폰 속도 점수가 80대에 묶였다(작은 글꼴로 바꿔 재 보니 92).
+// 첫 화면은 기기 기본 글꼴로 먼저 그리고, 페이지를 다 받은 뒤 Pretendard를 받아 바꾼다. 같은 탭에서 한 번 받았으면(캐시) 바로 바꾼다.
+// 글꼴 파일은 public/fonts/pretendard-gp-1130.woff2(assets/fonts 서브셋과 같은 파일, 글자를 다시 뽑으면 이름의 날짜를 바꾼다: 1년 캐시)
+const fontScript = `(function(){var d=document.documentElement;function go(){try{var f=new FontFace('Pretendard GP','url(/fonts/pretendard-gp-1130.woff2) format("woff2")',{weight:'100 900',display:'swap'});f.load().then(function(x){document.fonts.add(x);d.classList.add('gp-font');try{sessionStorage.setItem('gp-font','1')}catch(e){}})}catch(e){}}var warm=false;try{warm=sessionStorage.getItem('gp-font')==='1'}catch(e){}if(warm||document.readyState==='complete')go();else addEventListener('load',function(){setTimeout(go,0)})})();`;
 
 // 웹툰 제목 글꼴(Black Han Sans)은 옛 화면(/story, /landing)의 레이아웃에서만 불러온다(11-01 점검: 새 화면은 안 씀).
 
@@ -85,7 +81,7 @@ export default function RootLayout({
     <html
       lang="ko"
       data-scroll-behavior="smooth"
-      className={`${pretendard.variable} ${THEME_CLASS}`}
+      className={THEME_CLASS}
       suppressHydrationWarning
     >
       <body className="min-h-screen bg-background text-foreground antialiased">
@@ -96,6 +92,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: lookRedirectScript }} />
         {/* 처음 들어온 곳(utm, 바깥 이전 페이지)을 기억해 상담 신청서에 함께 보낸다 */}
         <script dangerouslySetInnerHTML={{ __html: firstTouchScript }} />
+        <script dangerouslySetInnerHTML={{ __html: fontScript }} />
         <noscript>
           <iframe
             src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
