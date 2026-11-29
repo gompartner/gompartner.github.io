@@ -9,7 +9,7 @@ import { pageMeta } from "@/lib/seo";
 // 용어 묶음 문서 한 장. 내용은 data/classic/glossary.ts, 인수 시 확인 사항은 data/classic/archive.ts
 const CHECKED = "2026-11-21";
 // 인수 시 확인 사항의 한 줄 설명을 묶음 이름으로 만들면 어색한 묶음만 따로 적는다
-const TAKE_SUB: Record<string, string> = { g44: "3D와 움직임이 들어간 사이트를 인수했다면" };
+const TAKE_SUB: Record<string, string> = { g44: "3D와 움직임이 들어간 사이트를 인수했다면", g47: "광고용 랜딩페이지를 인수했다면" };
 
 /** 을/를: 마지막 글자 받침으로 고른다(영문 UI는 "유아이"라 를) */
 function eulReul(w: string) {

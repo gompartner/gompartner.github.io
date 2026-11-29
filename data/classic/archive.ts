@@ -49,7 +49,7 @@ export const termSlugs: Record<string, string> = {
   g25: "search-results", g26: "dashboard", g27: "board", g28: "editor", g29: "map-address", g30: "booking-schedule",
   g31: "ui-states", g32: "comment-share", g33: "spacing", g34: "responsive", g35: "typography", g36: "image-ratio",
   g37: "public-home", g38: "public-required", g39: "accessibility", g40: "online-application", g41: "company-about", g42: "trust",
-  g43: "careers", g44: "trends", go1: "domain-server", go2: "admin-edit", go3: "contract-handover", go4: "search-records",
+  g43: "careers", g44: "trends", g45: "cta", g46: "favicon", g47: "landing-page", go1: "domain-server", go2: "admin-edit", go3: "contract-handover", go4: "search-records",
 };
 
 export const termHref = (g: TermGroup) => `/knowledge/terms/${termSlugs[g.id]}`;
@@ -265,6 +265,21 @@ export const takeover: Record<string, { b: string; t: string }[]> = {
     { b: "3D 원본 파일과 라이브러리", t: "3D 모델 원본 파일과 사용권, 화면에 쓴 라이브러리(Three.js 등)와 버전을 받았는지 확인합니다. 원본이 없으면 모양 하나를 고칠 때도 모델을 새로 만들어야 합니다." },
     { b: "유리 재질 위 글자 대비", t: "반투명 칸 위 글자는 뒤 사진에 따라 대비가 달라집니다. 사진을 바꿔 가며 명도 대비 4.5:1을 넘는지 확인합니다." },
   ],
+  g45: [
+    { b: "CTA 클릭 측정", t: "주요 CTA 버튼에 클릭 이벤트가 걸려 있는지 GA4 실시간 보고서를 켜 두고 직접 눌러 확인합니다. 측정이 빠져 있으면 어느 버튼이 문의로 이어졌는지 알 수 없습니다." },
+    { b: "버튼이 가는 주소", t: "버튼마다 실제로 열리는 주소를 눌러 봅니다. 끝난 행사 페이지나 예전 예약 링크로 가는 버튼이 남아 있는 경우가 많습니다." },
+    { b: "팝업 노출 조건", t: "팝업이 언제 뜨는지와 \"오늘 하루 보지 않기\"가 동작하는지 확인합니다. 끝난 행사 팝업이 계속 뜨지 않는지도 봅니다." },
+  ],
+  g46: [
+    { b: "아이콘 원본 파일", t: "파비콘을 만든 원본(512x512 PNG나 SVG)을 받았는지 확인합니다. 작은 favicon.ico만 남아 있으면 로고를 바꿀 때 아이콘을 처음부터 다시 만들어야 합니다." },
+    { b: "apple-touch-icon과 매니페스트", t: "head에 apple-touch-icon과 manifest 링크가 있는지 봅니다. 탭 아이콘만 있으면 휴대폰 홈 화면에 추가했을 때 엉뚱한 그림이 나올 수 있습니다." },
+    { b: "루트에 남은 옛 favicon.ico", t: "사이트 맨 위 폴더에 예전 업체나 솔루션의 기본 favicon.ico가 남아 있지 않은지 확인합니다. link 태그가 빠지면 브라우저가 이 파일을 찾아 씁니다." },
+  ],
+  g47: [
+    { b: "전환 추적 태그", t: "신청 완료에 GA4 키 이벤트나 광고 전환 태그가 걸려 있는지 확인합니다. 태그가 빠지면 광고비가 신청으로 이어졌는지 셀 수 없습니다." },
+    { b: "광고와 연결된 주소", t: "랜딩페이지 주소가 어느 광고 계정의 어느 광고에 연결돼 있는지 목록을 받습니다. 주소를 바꾸거나 페이지를 내리면 광고를 누른 사람이 없는 페이지에 도착합니다." },
+    { b: "신청 내용이 쌓이는 곳", t: "신청 폼 내용이 메일이나 시트 중 어디에 쌓이는지와 받는 사람이 지금 담당자인지 확인합니다. 개인정보 수집 동의 문구와 보관 기간도 함께 봅니다." },
+  ],
 };
 
 /** 화면 예시: 페이지 종류별로 용어 묶음의 와이어프레임을 모은다(11-21) */
@@ -357,7 +372,7 @@ function rawTopics(): Topic[] {
     ] },
     { id: "design", label: "디자인", desc: "화면 부품의 이름과 디자인 용어, 페이지 종류별 화면과 시안, 기기에 따라 바뀐 화면", groups: [
       { title: "화면 부품 용어", items: cats.map((c) => ({ label: c, count: parts.filter((g) => g.cat === c).length, children: parts.filter((g) => g.cat === c).map((g) => ({ label: shortTitle(g), href: termHref(g) })) })) },
-      { title: "디자인 용어", items: ["g33", "g34", "g35", "g36", "g44"].map(term) },
+      { title: "디자인 용어", items: ["g33", "g34", "g35", "g36", "g44", "g45", "g46", "g47"].map(term) },
       { title: "화면", items: [{ label: "화면 예시", href: "/knowledge/screens" }] },
       { title: "디자인 흐름", items: designDocs.map((d) => ({ label: d.title, href: d.href })) },
     ] },
@@ -427,6 +442,9 @@ export function relatedOf(href: string, limit = 3): TreeNode[] {
 
 /** 최근 수정된 문서. 인사이트는 글 날짜에서 자동으로, 나머지는 더한 날 직접 적는다(지어내지 않기) */
 export const manualLog: { date: string; kind: string; title: string; href: string }[] = [
+  { date: "2026-11-29", kind: "디자인", title: "CTA 종류", href: "/knowledge/terms/cta" },
+  { date: "2026-11-29", kind: "디자인", title: "파비콘과 홈 화면 아이콘", href: "/knowledge/terms/favicon" },
+  { date: "2026-11-29", kind: "디자인", title: "랜딩페이지 용어", href: "/knowledge/terms/landing-page" },
   { date: "2026-11-27", kind: "기획", title: "홈페이지 제작 업체 고르는 법", href: "/knowledge/choose-builder" },
   { date: "2026-11-27", kind: "개발", title: "3D 홈페이지 제작 안내", href: "/knowledge/3d-web" },
   { date: "2026-11-26", kind: "디자인", title: "2026, 2027 웹 디자인 트렌드", href: "/knowledge/design-trends" },
