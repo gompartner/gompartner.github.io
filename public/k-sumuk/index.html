@@ -222,7 +222,10 @@ footer { padding: 28px 16px calc(28px + env(safe-area-inset-bottom, 0px)); text-
 .rec #cap { display: block; }
 #cap p { display: inline-block; padding: 8px 14px 9px; border-radius: 6px; background: rgba(242,237,224,.94); box-shadow: 0 6px 18px rgba(35,28,22,.12); font-family: var(--serif); font-weight: 700; font-size: 27px; line-height: 1.32; letter-spacing: -.02em; color: var(--ink); opacity: 0; transform: translateY(6px); transition: opacity .12s, transform .16s; }
 #cap p.on { opacity: 1; transform: none; } #cap em { font-style: normal; color: #a3352b; } #cap.big p { font-size: 31px; }
-.rec footer { display: none !important; } .rec #end { height: 100svh !important; padding-bottom: 25vh !important; }  /* 인스타 아래쪽(이름, 설명, 음악) 가림 영역 위로 글을 올린다 */
+.rec footer { display: none !important; }
+/* 영상 마지막 장면: 문구를 위에 두고 그 아래로 태극과 무궁화를 통째로(태극이 잘리거나 위로 밀려 올라가지 않게) */
+.rec #end { height: 100svh !important; padding: 64px 0 0 !important; } .rec #end .txt { order: -1; margin-top: 0 !important; padding: 0 16px 6px; } .rec #end .txt::before { display: none; } .rec #end .lead { display: none; }
+.rec #end .art { -webkit-mask-image: linear-gradient(transparent 0, #000 8%, #000 100%) !important; mask-image: linear-gradient(transparent 0, #000 8%, #000 100%) !important; } .rec #end .art canvas { object-position: 50% 6%; }
 </style>
 </head>
 <body>
@@ -622,7 +625,7 @@ const cus = CU.map(([n, c], i) => { const d = document.createElement('div'); d.c
 const sel = document.createElement('div'); sel.className = 'sel'; sel.style.opacity = 0; layer.appendChild(sel);
 let rs = 7; const rnd = () => (rs = (rs * 16807) % 2147483647) / 2147483647;
 let active = null, lastT = clock(), allDone = false, doneAt = null;
-const fitRect = s => { const r = s.cv.getBoundingClientRect(), sc = Math.max(r.width / s.w, r.height / s.h); return { x: r.left + (r.width - s.w * sc) / 2, y: r.top + (r.height - s.h * sc) / 2, sc }; };
+const fitRect = s => { const r = s.cv.getBoundingClientRect(), sc = Math.max(r.width / s.w, r.height / s.h), op = getComputedStyle(s.cv).objectPosition.split(' ').map(v => v.endsWith('%') ? parseFloat(v) / 100 : .5); return { x: r.left + (r.width - s.w * sc) * op[0], y: r.top + (r.height - s.h * sc) * (op[1] ?? .5), sc }; };
 const pageRect = el => { const r = el.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; };
 function frontier(s) { if (!s.part) return null; const z = s.part.zones[0], lo = z.cnt[Math.max(0, Math.floor((z.p - .05) * 4096))], hi = z.cnt[Math.min(4096, Math.floor(z.p * 4096) + 1)]; if (hi - lo < 10) return null; const i = z.ord[lo + Math.floor(rnd() * (hi - lo))], f = fitRect(s), x = f.x + (i % s.w) * f.sc, y = f.y + ((i / s.w) | 0) * f.sc, r = s.cv.getBoundingClientRect(); if (x < r.left + 8 || x > r.right - 8 || y < r.top + 8 || y > r.bottom - 8) return null; return [x, y]; }
 // 손: 그림 위를 지나가면(마우스) 또는 톡 치면 그 자리가 먼저
