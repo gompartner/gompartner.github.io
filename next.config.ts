@@ -12,6 +12,8 @@ const nextConfig: NextConfig = {
     optimizePackageImports: ["lucide-react", "framer-motion"],
   },
   poweredByHeader: false,
+  // 메인 휴대폰 첫 마을 사진의 계절 판을 빌드 시각으로 고정한다(components/classic/TownWindow.tsx BUILD_POSTER)
+  env: { NEXT_PUBLIC_BUILD_AT: String(Date.now()) },
   // 같은 와이파이의 휴대폰, 아이패드로 개발 서버를 검수할 때 JS 요청이 403으로 막히지 않게 한다(개발 모드에만 적용)
   allowedDevOrigins: ["192.168.50.205"],
   // 개발 서버에서만: public/3d 정적 페이지를 실제 서버(Cloudflare)처럼 확장자 없이 연다.

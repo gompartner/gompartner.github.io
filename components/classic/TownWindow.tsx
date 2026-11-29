@@ -32,11 +32,24 @@ function roof(cx: number, cy: number, w: number, d: number, h: number) {
 }
 const roofs = BOXES.map((b) => roof(...b));
 
+// 11-30 휴대폰 첫 사진은 3D 마을(public/3d/island.html SEASON, XMAS)과 같은 계절 판을 쓴다.
+// 한국 시각 기준 3~5월 봄, 6~8월 여름, 9~11월 가을, 12~2월 겨울, 12월 1~26일은 크리스마스 트리.
+// 사진은 public/images/town-poster-<판>.webp(island ?season=..&xmas=.. 를 480x360 두 배로 찍음).
+function posterKind(now = Date.now()) {
+  const k = new Date(now + 9 * 3600e3), m = k.getUTCMonth() + 1, d = k.getUTCDate();
+  if (m === 12 && d <= 26) return "xmas";
+  return m >= 3 && m <= 5 ? "spring" : m >= 6 && m <= 8 ? "summer" : m >= 9 && m <= 11 ? "autumn" : "winter";
+}
+const posterSrc = (k: string) => `/images/town-poster-${k}.webp`;
+// 정적 빌드 때 정한 판. 빌드 뒤 계절이 바뀌면 화면에서 바로 맞춘다
+const BUILD_POSTER = posterKind(Number(process.env.NEXT_PUBLIC_BUILD_AT) || Date.now());
+
 const THREE_URL = "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 
 export function TownWindow() {
   const [built] = useState(() => asm.hero);
   const [src, setSrc] = useState<string | null>(null);
+  const [poster, setPoster] = useState(BUILD_POSTER);
   const [lite, setLite] = useState(true); // 휴대폰에서 3D 전, 사진만 보이는 동안
   const [loaded, setLoaded] = useState(false); // 3D 첫 장면이 그려졌다
   const [lines, setLines] = useState(false); // 창이 보인 뒤 설계선이 그려질 시간이 지났다
@@ -47,6 +60,11 @@ export function TownWindow() {
 
   // 11-26 3D는 창이 보이기를 기다리지 않고 미리 불러 둔다(사용자 "3D가 만들어지기 전에 기다릴지가 관건").
   // 글자 조립과 겹쳐 버벅이지 않게 조금 뒤에 시작하고(휴대폰은 더 뒤), 건물은 창이 보일 때 내린다(island ?wait=1).
+  useEffect(() => {
+    const k = posterKind();
+    if (k !== BUILD_POSTER) setPoster(k);
+  }, []);
+
   useEffect(() => {
     const link = document.createElement("link");
     link.rel = "modulepreload";
@@ -123,8 +141,8 @@ export function TownWindow() {
   return (
     <div ref={root}>
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#0f1b3d]">
-        {/* 0. 휴대폰, 태블릿: 3D 전에 보이는 완성된 마을 사진(public/images/town-poster.webp, 겨울 판 11-30) */}
-        <img src="/images/town-poster.webp" alt="" aria-hidden width={960} height={720} fetchPriority="high" decoding="async" className={`absolute inset-0 h-full w-full object-cover lg:hidden ${ready ? "invisible" : ""}`} />
+        {/* 0. 휴대폰, 태블릿: 3D 전에 보이는 완성된 마을 사진(계절 판, 위 posterKind) */}
+        <img src={posterSrc(poster)} alt="" aria-hidden width={960} height={720} fetchPriority="high" decoding="async" className={`absolute inset-0 h-full w-full object-cover lg:hidden ${ready ? "invisible" : ""}`} />
         {/* 1. 설계선(PC) */}
         <svg aria-hidden viewBox="0 0 400 300" className={`absolute inset-0 hidden h-full w-full transition-opacity duration-500 lg:block ${ready ? "opacity-0" : "opacity-100"}`} fill="none" stroke="#7aa7ff" strokeWidth="1.2" strokeLinejoin="round" strokeLinecap="round">
           <path className="gp-draw" pathLength={1} d="M200 52 L372 150 L200 248 L28 150 Z" style={at(0.4)} />

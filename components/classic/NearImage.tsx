@@ -18,12 +18,21 @@ export function NearImage(props: ImageProps) {
       io.disconnect();
     }, { rootMargin: "300px 0px" });
     io.observe(el);
-    return () => io.disconnect();
+    // 11-30 화면 전체 캡처나 링크로 건너뛸 때 그림 칸이 비어 보이지 않게, 첫 화면을 다 그린 뒤(로드 후 2초)에는 스크롤과 상관없이 싣는다
+    let timer = 0;
+    const late = () => { timer = window.setTimeout(() => { setNear(true); io.disconnect(); }, 2000); };
+    if (document.readyState === "complete") late();
+    else window.addEventListener("load", late, { once: true });
+    return () => {
+      io.disconnect();
+      window.removeEventListener("load", late);
+      window.clearTimeout(timer);
+    };
   }, []);
 
   return (
     <span ref={ref} className="absolute inset-0 block">
-      {near && <Image {...props} />}
+      {near && <Image loading="eager" {...props} />}
     </span>
   );
 }
