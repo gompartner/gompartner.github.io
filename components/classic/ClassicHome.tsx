@@ -64,7 +64,7 @@ const products = [
   {
     name: "사이트 지킴이",
     href: "https://jikimi.gompartner.co.kr/",
-    img: "/images/products/jikimi.jpg",
+    img: "/images/products/jikimi.webp",
     lead: "웹사이트 장애와 SSL 인증서, 도메인 만료를 미리 알려 주는 모니터링 서비스",
     facts: ["10분 주기 가용성 점검", "SSL 인증서와 도메인 만료 단계별 알림", "사이트 3개까지 무료"],
     light: true,
@@ -72,7 +72,7 @@ const products = [
   {
     name: "거래장부",
     href: "https://jangbu.gompartner.co.kr/",
-    img: "/images/products/jangbu-1126.jpg",
+    img: "/images/products/jangbu-1126.webp",
     lead: "거래명세서를 링크로 발송하고 거래처의 수령 확인을 받는 업무 도구",
     facts: ["가입 없이 작성과 PDF 저장", "거래처 지문 인증으로 수령 확인", "외상 거래처 미수금과 월 합계"],
     light: false,

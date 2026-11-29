@@ -52,6 +52,9 @@ main { position: relative; z-index: 1; }
 .hero .sub { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin-top: clamp(20px, 3vh, 36px); }
 .hero .sub p { font-size: clamp(18px, 1.8vw, 26px); font-weight: 700; letter-spacing: -0.03em; }
 .hero .sub small { font-size: 13px; color: var(--mute); letter-spacing: .14em; }
+/* 11-29 키 낮은 가로 화면(아임웹 포트폴리오 미리보기 등): 첫 화면 제목을 높이에 맞춰 줄여 문의 버튼까지 보이게 */
+@media (min-width: 761px) and (max-height: 720px) { .scene.hero { padding-top: 84px; padding-bottom: 28px; } .hero h1 { font-size: min(14.2vw, 19vh); } }
+@media (min-width: 761px) and (max-height: 540px) { .hero .hk { display: none; } .hero .hbtn { margin-top: 14px; } }
 @keyframes up { to { transform: none; } }
 /* 11-27 대표 "글자에 은은한 반짝거림": 큰 제목 위로 흰빛과 옅은 푸른빛이 천천히 지나간다 */
 @keyframes shine { 0%, 10% { background-position: -10% 0; } 55%, 100% { background-position: 110% 0; } }

@@ -37,6 +37,7 @@ const THREE_URL = "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module
 export function TownWindow() {
   const [built] = useState(() => asm.hero);
   const [src, setSrc] = useState<string | null>(null);
+  const [lite, setLite] = useState(true); // 휴대폰에서 3D 전, 사진만 보이는 동안
   const [loaded, setLoaded] = useState(false); // 3D 첫 장면이 그려졌다
   const [lines, setLines] = useState(false); // 창이 보인 뒤 설계선이 그려질 시간이 지났다
   const root = useRef<HTMLDivElement>(null);
@@ -50,7 +51,25 @@ export function TownWindow() {
     const link = document.createElement("link");
     link.rel = "modulepreload";
     link.href = THREE_URL;
+    // 11-30 대표 "바꿔, 최적화 100 목표": 휴대폰, 태블릿(lg 미만)은 완성된 마을 사진을 먼저 보여 주고,
+    // 화면을 내리거나 만지는 순간 3D를 불러온다(버튼 없음). 3D가 처음부터 계속 그려져 휴대폰 속도 점수가 45였다.
+    // 사진이 완성된 마을이라 휴대폰은 조립 연출 없이 바로 완성된 3D로 바꾼다. PC는 지금처럼 바로 불러온다.
+    if (window.innerWidth < 1024) {
+      const evs = ["scroll", "pointerdown", "touchstart", "keydown", "wheel"] as const;
+      const wake = () => {
+        evs.forEach((e) => window.removeEventListener(e, wake));
+        document.head.appendChild(link);
+        setLite(false);
+        setSrc(BASE);
+      };
+      evs.forEach((e) => window.addEventListener(e, wake, { passive: true }));
+      return () => {
+        evs.forEach((e) => window.removeEventListener(e, wake));
+        link.remove();
+      };
+    }
     document.head.appendChild(link);
+    setLite(false);
     // 11-27 대표 "메인에 3D는 2초 이내": 미리 기다리던 시간(휴대폰 0.9초, PC 0.4초)을 없애고 바로 불러온다
     const timer = window.setTimeout(() => setSrc(built ? BASE : `${BASE}&build=1&wait=1`), 0);
     return () => {
@@ -104,8 +123,10 @@ export function TownWindow() {
   return (
     <div ref={root}>
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#0f1b3d]">
-        {/* 1. 설계선 */}
-        <svg aria-hidden viewBox="0 0 400 300" className={`absolute inset-0 h-full w-full transition-opacity duration-500 ${ready ? "opacity-0" : "opacity-100"}`} fill="none" stroke="#7aa7ff" strokeWidth="1.2" strokeLinejoin="round" strokeLinecap="round">
+        {/* 0. 휴대폰, 태블릿: 3D 전에 보이는 완성된 마을 사진(public/images/town-poster.webp, 겨울 판 11-30) */}
+        <img src="/images/town-poster.webp" alt="" aria-hidden width={960} height={720} fetchPriority="high" decoding="async" className={`absolute inset-0 h-full w-full object-cover lg:hidden ${ready ? "invisible" : ""}`} />
+        {/* 1. 설계선(PC) */}
+        <svg aria-hidden viewBox="0 0 400 300" className={`absolute inset-0 hidden h-full w-full transition-opacity duration-500 lg:block ${ready ? "opacity-0" : "opacity-100"}`} fill="none" stroke="#7aa7ff" strokeWidth="1.2" strokeLinejoin="round" strokeLinecap="round">
           <path className="gp-draw" pathLength={1} d="M200 52 L372 150 L200 248 L28 150 Z" style={at(0.4)} />
           <path className="gp-draw" pathLength={1} d="M114 101 L286 199 M114 199 L286 101" strokeOpacity=".45" style={at(0.5)} />
           {roofs.map((pts, i) => (
@@ -127,7 +148,7 @@ export function TownWindow() {
       </div>
       <p className="gp-fade flex min-h-11 items-center gap-2 border-t border-white/10 px-4 pb-7 pt-2.5 text-[13px] leading-[1.5] text-[#aab2bf] md:text-[14px]" style={at(1.3)}>
         <i aria-hidden className={`h-2 w-2 shrink-0 rounded-full ${ready ? "bg-[#28c840]" : "bg-[#7aa7ff]"}`} />
-        {ready ? "건물 이름표를 누르면 해당 서비스 화면으로 이동합니다. 화면을 끌면 마을이 회전합니다." : "3D 마을을 조립하고 있습니다."}
+        {ready || lite ? "건물 이름표를 누르면 해당 서비스 화면으로 이동합니다. 화면을 끌면 마을이 회전합니다." : "3D 마을을 조립하고 있습니다."}
       </p>
     </div>
   );
