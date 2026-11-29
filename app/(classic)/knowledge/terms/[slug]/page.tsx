@@ -48,7 +48,7 @@ export default async function TermDoc({ params }: { params: Promise<{ slug: stri
       active={termHref(g)}
       crumbs={[{ href: "/knowledge", label: "위키" }, { href: "/knowledge/terms", label: "용어" }, { href: termHref(g), label: shortTitle(g) }]}
       toc={toc}
-      head={{ title: g.title, meta: [["주제", `${g.sec}, ${g.cat}`], ["용어", `${g.terms.length}개`], ["최종 수정일", checked]] }}
+      head={{ title: g.title, meta: [["주제", g.sec === g.cat ? g.sec : `${g.sec}, ${g.cat}`], ["용어", `${g.terms.length}개`], ["최종 수정일", checked]] }}
       article={{ title: g.title, description: `${g.terms.map((t) => t.name).join(", ")}. 형태와 적용 사례, 와이어프레임, 업체와 AI에 요청하는 문장.`, modified: checked }}
     >
       <h2 id="cmp" className={docH2}>한눈에 비교</h2>
