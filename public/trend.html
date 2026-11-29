@@ -37,6 +37,8 @@ header .logo { font-size: 18px; font-weight: 800; letter-spacing: -0.04em; }
 header nav { display: flex; gap: clamp(14px, 2.6vw, 36px); font-size: 14px; font-weight: 600; }
 header nav a { min-height: 44px; display: inline-flex; align-items: center; }
 header nav a:hover { opacity: .6; }
+/* 11-30 화면 카드(흰 버튼)가 머리글 밑을 지날 때 반전 효과로 글자가 겹쳐 보여, 검은 바탕을 깔고 반전을 끈다 */
+header { mix-blend-mode: normal; background: linear-gradient(#000 0 62%, rgba(0,0,0,0)); }
 
 main { position: relative; z-index: 1; }
 .scene { min-height: 100svh; display: flex; align-items: center; padding: 120px 0 clamp(32px, 7vh, 80px); pointer-events: none; }

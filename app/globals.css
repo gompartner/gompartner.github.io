@@ -1,4 +1,8 @@
 @import "tailwindcss";
+/* 11-30 속도 개선: 쓰지 않는 데모 화면(components/demos, 약 4MB)의 클래스까지 모든 페이지 CSS에 실려 326KB였다. 실제 쓰는 LeadReceivedPanel만 남긴다(202KB).
+   데모를 다시 화면에 붙이면 그 파일을 아래에 @source로 더한다 */
+@source not "../components/demos";
+@source "../components/demos/LeadReceivedPanel.tsx";
 @import "./classic-dark.css";
 @import "./classic-light.css";
 

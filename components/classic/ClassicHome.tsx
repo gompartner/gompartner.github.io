@@ -1,8 +1,8 @@
-import Image from "next/image";
 import { Suspense } from "react";
 import { ArrowUpRight, Check, Mail, Phone } from "lucide-react";
 import { NavLink } from "@/components/classic/NavLink";
 import { ContactForm } from "@/components/classic/contact/ContactForm";
+import { NearImage } from "@/components/classic/NearImage";
 import { HeroBuild } from "@/components/classic/HeroBuild";
 import { Assemble } from "@/components/classic/Assemble";
 import { appPlans, manwon, plans } from "@/data/classic/pricing";
@@ -248,7 +248,7 @@ function Products() {
             </div>
             <div className="mt-auto px-6 md:px-9">
               <span className="relative block aspect-[16/8] overflow-hidden md:aspect-[3/2] rounded-t-[16px] border border-b-0 border-black/10 bg-white shadow-[0_-8px_30px_rgba(0,0,0,.18)]">
-                <Image src={p.img} alt={`${p.name} 화면`} fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover object-top" />
+                <NearImage src={p.img} alt={`${p.name} 화면`} fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover object-top" />
               </span>
             </div>
           </li>
