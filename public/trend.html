@@ -295,6 +295,129 @@ footer .wrap { flex-direction: column; }
   .terms li { grid-template-columns: 1fr; gap: 2px; padding: 11px 0; } .terms span { font-size: 14px; }
 }
 </style>
+<style>
+/* 11-30 대표 참고 영상(모션 쇼케이스) 수준: 첫 화면 제목이 흩어진 빛 입자에서 모여 글자가 되고, 진짜 제목으로 넘겨준다(반짝임은 그대로) */
+#ptx { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
+html.ptx .hero h1 { opacity: 0; }
+html.ptx.ptx-done .hero h1 { opacity: 1; transition: opacity .5s ease; }
+html.ptx .hero h1 span i { transform: none; }
+@supports ((-webkit-background-clip: text) or (background-clip: text)) { html.ptx .hero h1 span i, html.ptx .hero h1 span:nth-child(2) i, html.ptx .hero h1 span:nth-child(3) i { animation: shine 6s ease-in-out 3.2s infinite; } }
+/* 숫자는 0부터 세어 올라가고, 그래프 선은 그려지며, 막대는 자란다 */
+.spark path { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.scene.in .spark path { stroke-dashoffset: 0; transition: stroke-dashoffset 1.6s cubic-bezier(.4,0,.2,1) .5s; }
+.bars { display: flex; align-items: flex-end; gap: 6px; height: 64px; margin-top: 14px; }
+.bars i { flex: 1; height: var(--h); border-radius: 3px 3px 0 0; background: #2b3a5c; transform: scaleY(0); transform-origin: bottom; }
+.bars i:last-child { background: #7aa2ff; }
+.scene.in .bars i { transform: none; transition: transform .9s cubic-bezier(.2,.8,.2,1) calc(.4s + var(--d)); }
+@media (prefers-reduced-motion: reduce) { html.ptx .hero h1 { opacity: 1; } .spark path { stroke-dashoffset: 0; } .bars i { transform: none; } }
+</style>
+<style>
+/* 11-30 모션 2차(대표 "이 수준이 돼야 조금이라도 따라잡지")
+   AS-IS: 엑셀, 단톡방, 메모가 계속 덜컹이고 알림 숫자가 쌓이고 #REF!가 깜빡인다(정리 안 된 상태가 움직임으로 보이게) */
+@keyframes jit { 0%,100% { translate: 0 0; } 20% { translate: -3px 2px; } 40% { translate: 2px -2px; } 60% { translate: -2px -1px; } 80% { translate: 3px 1px; } }
+.in .mess .m1 { animation: jit 2.6s ease-in-out .9s infinite; } .in .mess .m2 { animation: jit 3.1s ease-in-out 1.2s infinite reverse; } .in .mess .memo { animation: jit 2.2s ease-in-out 1s infinite; }
+@keyframes pop { from { opacity: 0; transform: translateY(10px) scale(.92); } }
+.mess .bb { opacity: 0; } .in .mess .bb { opacity: 1; animation: pop .45s cubic-bezier(.2,.8,.2,1) backwards; } .in .mess .bb:nth-child(1) { animation-delay: .5s; } .in .mess .bb:nth-child(2) { animation-delay: 1.1s; } .in .mess .bb:nth-child(3) { animation-delay: 1.7s; }
+@keyframes blink { 50% { color: #ff6b6b; background: rgba(255,80,80,.16); } }
+.in .mess .err { animation: blink 1s steps(2) infinite 1s; border-radius: 4px; padding: 0 4px; }
+/* 마지막 9칸: 조각이 흩어진 자리에서 날아와 맞물리고, 칸 안 그림 선이 그려진다 */
+.t9 { transform: translate(var(--x, 0), var(--y, 14px)) rotate(var(--r, 0deg)) scale(.86); transition: opacity .5s, transform .9s cubic-bezier(.2,.9,.25,1.05); }
+.t9:nth-child(1) { --x: -60px; --y: -50px; --r: -14deg; } .t9:nth-child(2) { --x: 0px; --y: -80px; --r: 8deg; } .t9:nth-child(3) { --x: 70px; --y: -40px; --r: 16deg; }
+.t9:nth-child(4) { --x: -90px; --y: 0px; --r: 10deg; } .t9:nth-child(5) { --x: 0px; --y: 40px; --r: -6deg; } .t9:nth-child(6) { --x: 90px; --y: 10px; --r: -12deg; }
+.t9:nth-child(7) { --x: -60px; --y: 70px; --r: 12deg; } .t9:nth-child(8) { --x: 10px; --y: 90px; --r: -10deg; } .t9:nth-child(9) { --x: 70px; --y: 60px; --r: 14deg; }
+.t9 svg * { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1s cubic-bezier(.4,0,.2,1) .5s; }
+.t9 svg text, .t9 svg .f { stroke-dasharray: none; }
+.g9.on .t9 svg * { stroke-dashoffset: 0; }
+/* Care: 모니터링 카드 안에서 점들이 물결처럼 흐른다(살아 있는 서비스) */
+.wave { display: block; width: 100%; height: 56px; margin-top: 12px; }
+.scene.end { overflow-x: clip; }
+@media (prefers-reduced-motion: reduce) { .in .mess .m1, .in .mess .m2, .in .mess .memo, .in .mess .err { animation: none; } .mess .bb { opacity: 1; } .t9 svg * { stroke-dashoffset: 0; } }
+</style>
+<style>
+/* 11-30 모션 3차: 장 제목(Build. Run. Care.)도 입자에서 모여 글자가 된다. 주문 목록에는 새 주문이 맨 위로 들어온다 */
+.ch h2.pt-wait { opacity: 0; } .ch h2.pt-show { opacity: 1; transition: opacity .45s ease; }
+.ptc { position: absolute; z-index: 3; pointer-events: none; }
+.ur.nw { max-height: 0; padding-top: 0 !important; padding-bottom: 0 !important; border-bottom-width: 0; overflow: hidden; opacity: 0; }
+.in .ur.nw { max-height: 60px; padding-top: var(--pb, 11px) !important; padding-bottom: var(--pb, 11px) !important; border-bottom-width: 1px; opacity: 1; background: rgba(122,162,255,.14); transition: max-height .5s cubic-bezier(.2,.8,.2,1) 1.4s, opacity .4s 1.5s, padding .5s 1.4s, background 1.2s 2.6s; }
+.in .ur.nw.cool { background: transparent; }
+@media (prefers-reduced-motion: reduce) { .ch h2.pt-wait { opacity: 1; } .ur.nw { max-height: none; opacity: 1; padding-top: var(--pb, 11px) !important; padding-bottom: var(--pb, 11px) !important; border-bottom-width: 1px; } }
+</style>
+<style>
+/* 11-30 구성 변경(대표 "구성을 바꿔서라도 최선"): Build, Run, Care 장마다 화면 전체를 쓰는 장면을 앞에 세운다.
+   스크롤하는 동안 화면에 고정되고(sticky), 스크롤 위치에 맞춰 장면이 진행된다. 색 면은 Build Run Care에만 쓴다(사이트 색 규칙) */
+.stg { position: relative; z-index: 2; height: 260vh; }
+.stg-in { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: grid; place-items: center; }
+.stg-b { background: #1f43d6; color: #fff; } .stg-r { background: #f3f1ec; color: #0b0b0b; } .stg-c { background: #f2c230; color: #121008; }
+.stg-cv { position: absolute; inset: 0; width: 100%; height: 100%; }
+.stg-k { position: absolute; left: clamp(16px, 4vw, 56px); top: 96px; font: 700 13px/1 ui-monospace, Menlo, monospace; letter-spacing: .24em; opacity: .8; }
+.stg-w { position: absolute; left: clamp(16px, 4vw, 56px); top: 120px; font-size: clamp(84px, min(15vw, 26vh), 240px); font-weight: 800; letter-spacing: -.065em; line-height: .9; opacity: 0; }
+.stg-s { position: absolute; left: clamp(16px, 4vw, 56px); bottom: clamp(40px, 9vh, 96px); max-width: 560px; font-size: clamp(18px, 1.8vw, 26px); font-weight: 700; letter-spacing: -.03em; opacity: var(--sub, 0); transform: translateY(calc((1 - var(--sub, 0)) * 16px)); }
+.stg-chips { position: absolute; right: clamp(16px, 4vw, 56px); bottom: clamp(40px, 9vh, 96px); display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; max-width: 46vw; list-style: none; margin: 0; padding: 0; }
+.stg-chips li { padding: 9px 16px; border-radius: 999px; border: 1.5px solid currentColor; font: 700 14px/1 ui-monospace, Menlo, monospace; opacity: clamp(0, calc((var(--p, 0) - .42 - var(--n) * .07) * 12), 1); transform: translateY(calc(clamp(0, calc((var(--p, 0) - .42 - var(--n) * .07) * 12), 1) * -1 * 0px + (1 - clamp(0, calc((var(--p, 0) - .42 - var(--n) * .07) * 12), 1)) * 18px)); }
+/* Build: 화면 설계선이 그려진다 */
+.wf { position: absolute; right: clamp(16px, 5vw, 80px); top: 54%; width: min(46vw, 700px); transform: translateY(-38%); fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.wf * { stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--wf, 0)); }
+/* Run: 숫자가 세어 올라가고 막대가 자란다 */
+.stg-num { position: absolute; right: clamp(16px, 5vw, 80px); top: 110px; text-align: right; }
+.stg-num b { display: block; font-size: clamp(56px, min(11vw, 17vh), 190px); font-weight: 800; letter-spacing: -.05em; line-height: 1; font-variant-numeric: tabular-nums; }
+.stg-num span { font: 700 14px/1 ui-monospace, Menlo, monospace; letter-spacing: .12em; opacity: .7; }
+.rc { position: absolute; left: 50%; bottom: clamp(120px, 20vh, 220px); width: min(84vw, 1000px); transform: translateX(-50%); }
+.rc .ax { stroke: #0b0b0b; stroke-width: 2; }
+.rc .b { fill: #0b0b0b; transform-box: fill-box; transform-origin: bottom; transform: scaleY(clamp(0, calc((var(--p, 0) - .16 - var(--i) * .012) * 4), 1)); }
+.rc .b:last-child { fill: #1f43d6; }
+.rc .ln { fill: none; stroke: #e0442b; stroke-width: 3; stroke-dasharray: 1; stroke-dashoffset: calc(1 - clamp(0, calc((var(--p, 0) - .45) * 2.4), 1)); }
+@media (max-width: 760px) {
+  .stg { height: 230vh; }
+  .stg-w { top: 110px; font-size: 26vw; }
+  .wf { top: calc(110px + 26vw + 96px); bottom: auto; right: 16px; width: calc(100vw - 32px); transform: none; }
+  .stg-chips { left: 16px; right: 16px; bottom: auto; top: calc(110px + 26vw); justify-content: flex-start; max-width: none; }
+  .stg-chips li { font-size: 12px; padding: 7px 12px; }
+  .stg-num { left: 16px; right: auto; top: auto; bottom: 46vh; text-align: left; } .stg-num b { font-size: 21vw; }
+  .rc { bottom: 196px; width: calc(100vw - 32px); }
+  .stg-s { right: 16px; bottom: 112px; font-size: 19px; }
+}
+/* 큰 장면이 장 제목을 이미 보여 주므로, 바로 뒤 상세 칸의 제목과 머리말은 화면에서 숨기고 읽는 글로만 둔다 */
+.ch .copy h2, .ch .copy .kick { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+header.on-stage { background: none; color: var(--stg-fg, #fff); }
+header.on-stage a { color: inherit; }
+@media (prefers-reduced-motion: reduce) { .stg { height: auto; } .stg-in { position: relative; } .stg-w { opacity: 1; } .stg-s, .stg-chips li { opacity: 1 !important; transform: none !important; } .wf * { stroke-dashoffset: 0; } .rc .b { transform: none; } .rc .ln { stroke-dashoffset: 0; } }
+</style>
+<style>
+/* 11-30 마지막 9칸을 색 면으로(대표 "컬러풀하게, 동적으로"): 앞 장면의 세 색(Build 파랑, Run 종이색, Care 노랑)을 줄마다 겹치지 않게 놓고,
+   칸마다 그림이 계속 일한다(로딩 막대, 연결선 흐름, 자물쇠, 데이터 링, 영수증, 막대, 대화, 서버, 심박 그래프) */
+.t9 { --bg: #1f43d6; --ink: #fff; --fill: rgba(255,255,255,.28); background: var(--bg); border: 0; box-shadow: 0 18px 40px rgba(0,0,0,.35); }
+.t9:nth-child(2), .t9:nth-child(6), .t9:nth-child(7) { --bg: #f2c230; --ink: #121008; --fill: rgba(18,16,8,.82); }
+.t9:nth-child(3), .t9:nth-child(4), .t9:nth-child(8) { --bg: #f3f1ec; --ink: #0b0b0b; --fill: #1f43d6; }
+.t9 svg { stroke: var(--ink) !important; } .t9 svg .f { fill: var(--fill) !important; } .t9 svg text { fill: var(--ink) !important; } .t9 b { color: var(--ink) !important; }
+.g9.on .t9 { transition: opacity .5s, transform .9s cubic-bezier(.2,.9,.25,1.05), translate .3s, rotate .3s; }
+.g9.on .t9:hover { translate: 0 -6px; rotate: -1.2deg; }
+.t9 svg * { transform-box: fill-box; }
+@keyframes l1 { 0% { transform: scaleX(.15); } 60%, 100% { transform: scaleX(1); } }
+@keyframes blinkf { 50% { opacity: .25; } }
+@keyframes flow { to { stroke-dashoffset: -1; } }
+@keyframes bob { 50% { transform: translateY(-3px); } }
+@keyframes slip { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+@keyframes grow { 0%, 100% { transform: scaleY(.35); } 50% { transform: scaleY(1); } }
+@keyframes seq { 0%, 15% { opacity: 0; transform: translateY(4px); } 25%, 85% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+.g9.on .t9:nth-child(1) .f:first-of-type { transform-origin: left; animation: l1 2.2s cubic-bezier(.4,0,.2,1) 1.6s infinite; }
+.g9.on .t9:nth-child(1) .f:last-of-type { animation: blinkf 1.4s 1.6s infinite; }
+.g9.on .t9:nth-child(2) path:last-of-type { stroke-dasharray: .06 .05; animation: flow 1.6s linear 1.6s infinite; }
+.g9.on .t9:nth-child(2) .f { animation: blinkf 1.6s 1.6s infinite; }
+.g9.on .t9:nth-child(3) path { animation: bob 1.8s ease-in-out 1.6s infinite; }
+.g9.on .t9:nth-child(3) .f:last-of-type { animation: blinkf 1.8s 1.6s infinite; }
+.g9.on .t9:nth-child(4) path:last-of-type { animation: slip 2.4s ease-in-out 1.6s infinite; }
+.g9.on .t9:nth-child(4) ellipse { animation: blinkf 2.4s 1.6s infinite; }
+.g9.on .t9:nth-child(5) path { animation: slip 2s ease-in-out 1.6s infinite; }
+.g9.on .t9:nth-child(5) .f { animation: blinkf 1s 1.6s infinite; }
+.g9.on .t9:nth-child(6) .f { transform-origin: bottom; animation: grow 1.8s ease-in-out 1.6s infinite; }
+.g9.on .t9:nth-child(6) .f:nth-of-type(3) { animation-delay: 1.8s; } .g9.on .t9:nth-child(6) .f:nth-of-type(4) { animation-delay: 2s; } .g9.on .t9:nth-child(6) .f:nth-of-type(5) { animation-delay: 2.2s; } .g9.on .t9:nth-child(6) .f:nth-of-type(6) { animation-delay: 2.4s; }
+.g9.on .t9:nth-child(7) rect:not(:first-child) { animation: seq 3s ease 1.6s infinite; }
+.g9.on .t9:nth-child(7) rect:nth-child(3) { animation-delay: 2.2s; } .g9.on .t9:nth-child(7) rect:nth-child(4) { animation-delay: 2.8s; }
+.g9.on .t9:nth-child(8) path { animation: bob 2.2s ease-in-out 1.6s infinite; }
+.g9.on .t9:nth-child(8) .f { animation: blinkf 1.2s 1.6s infinite; } .g9.on .t9:nth-child(8) .f:nth-of-type(2) { animation-delay: 2s; } .g9.on .t9:nth-child(8) .f:nth-of-type(3) { animation-delay: 2.4s; }
+.g9.on .t9:nth-child(9) path { stroke-dasharray: .5 .5; stroke-width: 2.2; animation: flow 2.4s linear 1.6s infinite; }
+@media (prefers-reduced-motion: reduce) { .g9.on .t9 * { animation: none !important; } }
+</style>
 </head>
 <body>
 <canvas id="lines" aria-hidden="true"></canvas>
@@ -342,7 +465,23 @@ footer .wrap { flex-direction: column; }
         <h2 id="h-asis" class="long">일은 늘어나는데,<br>사용하는 도구는 그대로입니다.</h2>
         <p class="ben">정보가 흩어져 같은 일을 두 번 합니다.</p>
       </div>
-      <div class="mess" aria-hidden="true"><div class="ui m1"><div class="ub"><i></i><i></i><i></i><span>주문관리_최종_진짜최종.xlsx</span></div><div class="uc"><div class="ur hd"><span>A</span><span>B</span><span>C</span><span>D</span></div><div class="ur "><span>11/28</span><span>김OO</span><span>3</span><span>입금 확인?</span></div><div class="ur "><span>11/28</span><span>이OO</span><span>1</span><span>#REF!</span></div><div class="ur "><span>11/29</span><span>박OO</span><span>2</span><span></span></div></div></div><div class="ui m2"><div class="ub"><span>업무 단톡방 (12)</span></div><div class="uc"><p class="bb">어제 주문 시트에 누가 넣었어요?</p><p class="bb">재고 다시 확인 부탁드려요</p><p class="bb me">엑셀 최신본 어디 있죠?</p></div></div><div class="memo">오늘 출고 3건<br>세금계산서 발행<br>재고 다시 세기</div></div>
+      <div class="mess" aria-hidden="true"><div class="ui m1"><div class="ub"><i></i><i></i><i></i><span>주문관리_최종_진짜최종.xlsx</span></div><div class="uc"><div class="ur hd"><span>A</span><span>B</span><span>C</span><span>D</span></div><div class="ur "><span>11/28</span><span>김OO</span><span>3</span><span>입금 확인?</span></div><div class="ur "><span>11/28</span><span>이OO</span><span>1</span><span class="err">#REF!</span></div><div class="ur "><span>11/29</span><span>박OO</span><span>2</span><span></span></div></div></div><div class="ui m2"><div class="ub"><span>업무 단톡방 (<b data-count="12">12</b>)</span></div><div class="uc"><p class="bb">어제 주문 시트에 누가 넣었어요?</p><p class="bb">재고 다시 확인 부탁드려요</p><p class="bb me">엑셀 최신본 어디 있죠?</p></div></div><div class="memo">오늘 출고 3건<br>세금계산서 발행<br>재고 다시 세기</div></div>
+    </div>
+  </section>
+  <section class="stg stg-b" data-stage="build" aria-hidden="true">
+    <div class="stg-in">
+      <canvas class="stg-cv"></canvas>
+      <p class="stg-k">BUILD</p>
+      <p class="stg-w" data-word="Build.">Build.</p>
+      <svg class="wf" viewBox="0 0 600 380" aria-hidden="true">
+<rect x="10" y="10" width="440" height="300" rx="14"/><line x1="10" y1="46" x2="450" y2="46"/><circle cx="32" cy="28" r="5"/><circle cx="50" cy="28" r="5"/><circle cx="68" cy="28" r="5"/>
+<rect x="34" y="70" width="210" height="22" rx="4"/><rect x="34" y="102" width="150" height="14" rx="4"/><rect x="34" y="132" width="90" height="30" rx="15"/>
+<rect x="270" y="70" width="156" height="100" rx="10"/><path d="M270 150 L320 118 L352 138 L392 100 L426 130"/>
+<rect x="34" y="192" width="122" height="94" rx="10"/><rect x="170" y="192" width="122" height="94" rx="10"/><rect x="306" y="192" width="120" height="94" rx="10"/>
+<rect x="476" y="96" width="112" height="226" rx="20"/><line x1="476" y1="126" x2="588" y2="126"/><rect x="492" y="142" width="80" height="16" rx="4"/><rect x="492" y="170" width="56" height="26" rx="13"/><rect x="492" y="210" width="80" height="44" rx="8"/><rect x="492" y="264" width="80" height="44" rx="8"/>
+</svg>
+      <ul class="stg-chips"><li style="--n:0">Web & App</li><li style="--n:1">API & Integration</li><li style="--n:2">Authentication</li><li style="--n:3">Database</li><li style="--n:4">AI Agent</li></ul>
+      <p class="stg-s">업무에 맞는 화면과 기능을 설계하고 개발합니다.</p>
     </div>
   </section>
   <section class="scene ch" id="build" data-shape="2" aria-labelledby="h-build">
@@ -353,7 +492,17 @@ footer .wrap { flex-direction: column; }
         <p class="ben">업무에 맞는 화면과 기능을 설계하고 개발합니다.</p>
         <ul class="terms"><li><b>Web &amp; App</b><span>PC와 휴대폰에서 같은 서비스를 씁니다.</span></li><li><b>API &amp; Integration</b><span>서로 다른 서비스와 프로그램을 연결합니다.</span></li><li><b>Authentication</b><span>회원 로그인과 직원별 권한을 나눠 관리합니다.</span></li><li><b>Database</b><span>흩어진 데이터를 하나의 기준으로 관리합니다.</span></li><li><b>AI Agent</b><span>매뉴얼과 업무 데이터를 활용해 반복 문의에 답합니다.</span></li></ul>
       </div>
-      <div class="stack build-s"><div class="c1"><div class="dev" aria-hidden="true"><div class="ui wide" aria-hidden="true"><div class="ub"><i></i><i></i><i></i><span>company.co.kr</span></div><div class="uc"><div class="hero-m"><b>예약부터 결제까지<br>한 번에</b><p>원하는 날짜와 시간을 고르세요</p><em class="cta">예약하기</em></div><div class="cards3"><span></span><span></span><span></span></div></div></div><div class="phone"><div class="hero-m sm"><b>예약부터 결제까지</b><em class="cta">예약하기</em></div><div class="pl"></div><div class="pl"></div></div></div></div><div class="c2"><div class="ui " aria-hidden="true"><div class="ub"><i></i><i></i><i></i><span>orders</span></div><div class="uc"><div class="ur hd"><span>주문번호</span><span>고객</span><span>금액</span><span>상태</span></div><div class="ur "><span>#24118</span><span>김OO</span><span>48,000</span><span><em class="bd ok">결제완료</em></span></div><div class="ur "><span>#24117</span><span>이OO</span><span>126,000</span><span><em class="bd ">배송중</em></span></div><div class="ur "><span>#24116</span><span>박OO</span><span>32,000</span><span><em class="bd ">출고대기</em></span></div><div class="ur "><span>#24115</span><span>최OO</span><span>89,000</span><span><em class="bd ok">결제완료</em></span></div><div class="foot"><span>오늘 주문 38건</span><span>매출 2,140,000원</span></div></div></div></div><div class="c3"><div class="ui " aria-hidden="true"><div class="ub"><i></i><i></i><i></i><span>AI 상담</span></div><div class="uc"><p class="q">주말에도 배송되나요?</p><p class="a">네. 토요일 오후 2시 이전 주문은 당일 출고됩니다. 일요일 주문은 월요일에 출고됩니다.<small>참고: 배송 안내 매뉴얼 3쪽</small></p><p class="q">교환은 어떻게 하나요?</p><p class="a typing"><span></span><span></span><span></span></p></div></div></div></div>
+      <div class="stack build-s"><div class="c1"><div class="dev" aria-hidden="true"><div class="ui wide" aria-hidden="true"><div class="ub"><i></i><i></i><i></i><span>company.co.kr</span></div><div class="uc"><div class="hero-m"><b>예약부터 결제까지<br>한 번에</b><p>원하는 날짜와 시간을 고르세요</p><em class="cta">예약하기</em></div><div class="cards3"><span></span><span></span><span></span></div></div></div><div class="phone"><div class="hero-m sm"><b>예약부터 결제까지</b><em class="cta">예약하기</em></div><div class="pl"></div><div class="pl"></div></div></div></div><div class="c2"><div class="ui " aria-hidden="true"><div class="ub"><i></i><i></i><i></i><span>orders</span></div><div class="uc"><div class="ur hd"><span>주문번호</span><span>고객</span><span>금액</span><span>상태</span></div><div class="ur nw"><span>#24119</span><span>정OO</span><span>72,000</span><span><em class="bd k">신규 주문</em></span></div><div class="ur "><span>#24118</span><span>김OO</span><span>48,000</span><span><em class="bd ok">결제완료</em></span></div><div class="ur "><span>#24117</span><span>이OO</span><span>126,000</span><span><em class="bd ">배송중</em></span></div><div class="ur "><span>#24116</span><span>박OO</span><span>32,000</span><span><em class="bd ">출고대기</em></span></div><div class="ur "><span>#24115</span><span>최OO</span><span>89,000</span><span><em class="bd ok">결제완료</em></span></div><div class="foot"><span>오늘 주문 38건</span><span>매출 2,140,000원</span></div></div></div></div><div class="c3"><div class="ui " aria-hidden="true"><div class="ub"><i></i><i></i><i></i><span>AI 상담</span></div><div class="uc"><p class="q">주말에도 배송되나요?</p><p class="a">네. 토요일 오후 2시 이전 주문은 당일 출고됩니다. 일요일 주문은 월요일에 출고됩니다.<small>참고: 배송 안내 매뉴얼 3쪽</small></p><p class="q">교환은 어떻게 하나요?</p><p class="a typing"><span></span><span></span><span></span></p></div></div></div></div>
+    </div>
+  </section>
+  <section class="stg stg-r" data-stage="run" aria-hidden="true">
+    <div class="stg-in">
+      <canvas class="stg-cv"></canvas>
+      <p class="stg-k">RUN</p>
+      <p class="stg-w" data-word="Run.">Run.</p>
+      <div class="stg-num"><b data-to="99.98">0.00</b><span>% Uptime</span></div><svg class="rc" viewBox="0 0 620 320" aria-hidden="true"><line class="ax" x1="10" y1="300" x2="610" y2="300"/><rect class="b" x="20" y="210" width="28" height="90" style="--i:0"/><rect class="b" x="62" y="180" width="28" height="120" style="--i:1"/><rect class="b" x="104" y="196" width="28" height="104" style="--i:2"/><rect class="b" x="146" y="150" width="28" height="150" style="--i:3"/><rect class="b" x="188" y="168" width="28" height="132" style="--i:4"/><rect class="b" x="230" y="124" width="28" height="176" style="--i:5"/><rect class="b" x="272" y="140" width="28" height="160" style="--i:6"/><rect class="b" x="314" y="102" width="28" height="198" style="--i:7"/><rect class="b" x="356" y="114" width="28" height="186" style="--i:8"/><rect class="b" x="398" y="78" width="28" height="222" style="--i:9"/><rect class="b" x="440" y="90" width="28" height="210" style="--i:10"/><rect class="b" x="482" y="54" width="28" height="246" style="--i:11"/><rect class="b" x="524" y="64" width="28" height="236" style="--i:12"/><rect class="b" x="566" y="32" width="28" height="268" style="--i:13"/><path class="ln" pathLength="1" d="M34 230 L76 200 L118 214 L160 170 L202 186 L244 140 L286 156 L328 118 L370 130 L412 96 L454 108 L496 72 L538 82 L580 50"/></svg>
+      <ul class="stg-chips"><li style="--n:0">Cloud</li><li style="--n:1">Backup</li><li style="--n:2">Security</li></ul>
+      <p class="stg-s">오픈 뒤 서버와 데이터를 안정적으로 운영합니다.</p>
     </div>
   </section>
   <section class="scene ch" id="run" data-shape="3" aria-labelledby="h-run">
@@ -364,7 +513,17 @@ footer .wrap { flex-direction: column; }
         <p class="ben">오픈 뒤 서버와 데이터를 안정적으로 운영합니다.</p>
         <ul class="terms"><li><b>Cloud</b><span>사용량에 맞춰 서버를 구성하고 배포합니다.</span></li><li><b>Backup</b><span>데이터를 매일 자동으로 백업합니다.</span></li><li><b>Security</b><span>HTTPS와 접근 권한을 기본으로 적용합니다.</span></li></ul>
       </div>
-      <div class="stack run-s"><div class="c1"><div class="ui " aria-hidden="true"><div class="ub"><i></i><i></i><i></i><span>Deploy</span></div><div class="uc"><div class="ur "><span>v1.4.2</span><span>main</span><span><em class="bd ok">배포 완료</em></span></div><div class="ur "><span>v1.4.1</span><span>main</span><span><em class="bd ok">배포 완료</em></span></div><div class="kpi"><div><small>서버</small><b>3 / 3</b></div><div><small>CPU</small><b>23%</b></div><div><small>백업</small><b>03:00</b></div></div></div></div></div><div class="c2"><div class="ui" aria-hidden="true"><div class="ub"><i></i><i></i><i></i><span>Infrastructure</span></div><div class="uc"><div class="ur"><span>Load Balancer</span><span>HTTPS 443</span><span><em class="bd ok">정상</em></span></div><div class="ur"><span>Container</span><span>3개 자동 확장</span><span><em class="bd ok">정상</em></span></div><div class="ur"><span>Database</span><span>매일 03:00 백업</span><span><em class="bd ok">정상</em></span></div></div></div></div><div class="c3"><div class="ui " aria-hidden="true"><div class="ub"><i></i><i></i><i></i><span>Integrations</span></div><div class="uc"><div class="ur "><span>결제 PG</span><span><em class="bd ok">연결됨</em></span></div><div class="ur "><span>알림톡</span><span><em class="bd ok">연결됨</em></span></div><div class="ur "><span>택배 조회</span><span><em class="bd ok">연결됨</em></span></div><div class="ur "><span>회계 프로그램</span><span><em class="bd ">동기화 중</em></span></div><div class="log"><p><b>POST</b> /orders <i>201</i> 84ms</p><p><b>GET</b> /delivery/7731 <i>200</i> 112ms</p><p><b>POST</b> /notify <i>200</i> 46ms</p></div></div></div></div></div>
+      <div class="stack run-s"><div class="c1"><div class="ui " aria-hidden="true"><div class="ub"><i></i><i></i><i></i><span>Deploy</span></div><div class="uc"><div class="ur "><span>v1.4.2</span><span>main</span><span><em class="bd ok">배포 완료</em></span></div><div class="ur "><span>v1.4.1</span><span>main</span><span><em class="bd ok">배포 완료</em></span></div><div class="kpi"><div><small>서버</small><b>3 / 3</b></div><div><small>CPU</small><b>23%</b></div><div><small>백업</small><b>03:00</b></div></div><div class="bars"><i style="--h:38%;--d:0.00s"></i><i style="--h:52%;--d:0.05s"></i><i style="--h:44%;--d:0.10s"></i><i style="--h:61%;--d:0.15s"></i><i style="--h:49%;--d:0.20s"></i><i style="--h:70%;--d:0.25s"></i><i style="--h:58%;--d:0.30s"></i><i style="--h:76%;--d:0.35s"></i><i style="--h:66%;--d:0.40s"></i><i style="--h:84%;--d:0.45s"></i><i style="--h:72%;--d:0.50s"></i><i style="--h:92%;--d:0.55s"></i></div></div></div></div><div class="c2"><div class="ui" aria-hidden="true"><div class="ub"><i></i><i></i><i></i><span>Infrastructure</span></div><div class="uc"><div class="ur"><span>Load Balancer</span><span>HTTPS 443</span><span><em class="bd ok">정상</em></span></div><div class="ur"><span>Container</span><span>3개 자동 확장</span><span><em class="bd ok">정상</em></span></div><div class="ur"><span>Database</span><span>매일 03:00 백업</span><span><em class="bd ok">정상</em></span></div></div></div></div><div class="c3"><div class="ui " aria-hidden="true"><div class="ub"><i></i><i></i><i></i><span>Integrations</span></div><div class="uc"><div class="ur "><span>결제 PG</span><span><em class="bd ok">연결됨</em></span></div><div class="ur "><span>알림톡</span><span><em class="bd ok">연결됨</em></span></div><div class="ur "><span>택배 조회</span><span><em class="bd ok">연결됨</em></span></div><div class="ur "><span>회계 프로그램</span><span><em class="bd ">동기화 중</em></span></div><div class="log"><p><b>POST</b> /orders <i>201</i> 84ms</p><p><b>GET</b> /delivery/7731 <i>200</i> 112ms</p><p><b>POST</b> /notify <i>200</i> 46ms</p></div></div></div></div></div>
+    </div>
+  </section>
+  <section class="stg stg-c" data-stage="care" aria-hidden="true">
+    <div class="stg-in">
+      <canvas class="stg-cv"></canvas>
+      <p class="stg-k">CARE</p>
+      <p class="stg-w" data-word="Care.">Care.</p>
+      
+      <ul class="stg-chips"><li style="--n:0">Monitoring</li><li style="--n:1">Maintenance</li><li style="--n:2">Report</li></ul>
+      <p class="stg-s">오픈 이후에도 같은 담당자가 장애 대응과 변경을 맡습니다.</p>
     </div>
   </section>
   <section class="scene ch" id="care" data-shape="4" aria-labelledby="h-care2">
@@ -375,7 +534,7 @@ footer .wrap { flex-direction: column; }
         <p class="ben">오픈 이후에도 같은 담당자가 장애 대응과 변경을 맡습니다.</p>
         <ul class="terms"><li><b>Monitoring</b><span>응답 속도와 오류를 상시 확인합니다.</span></li><li><b>Maintenance</b><span>수정과 기능 추가 요청을 처리합니다.</span></li><li><b>Report</b><span>매월 운영 현황을 정리해 공유합니다.</span></li></ul>
       </div>
-      <div class="stack care-s"><div class="c1"><div class="ui " aria-hidden="true"><div class="ub"><i></i><i></i><i></i><span>Monitoring</span></div><div class="uc"><div class="kpi"><div><small>가동률</small><b>99.98%</b></div><div><small>응답 p95</small><b>182ms</b></div><div><small>알림</small><b>0</b></div></div><svg class="spark" viewBox="0 0 300 70" preserveAspectRatio="none"><path d="M0 52 L25 48 L50 50 L75 40 L100 44 L125 30 L150 36 L175 26 L200 32 L225 20 L250 24 L275 14 L300 18"/></svg><div class="foot"><span>11-28 02:14 응답 지연 감지</span><em class="bd ok">조치 완료</em></div></div></div></div><div class="c2"><div class="ui" aria-hidden="true"><div class="ub"><i></i><i></i><i></i><span>운영 기록</span></div><div class="uc"><div class="ur"><span>11-28 02:14</span><span>응답 지연 감지, 캐시 재설정</span><span><em class="bd ok">완료</em></span></div><div class="ur"><span>11-26 15:40</span><span>예약 화면 문구 수정</span><span><em class="bd ok">완료</em></span></div><div class="ur"><span>11-25 10:05</span><span>정산 엑셀 내보내기 추가</span><span><em class="bd">진행</em></span></div></div></div></div><div class="c3"><div class="ui " aria-hidden="true"><div class="ub"><i></i><i></i><i></i><span>권한 설정</span></div><div class="uc"><div class="ur hd"><span>이름</span><span>역할</span><span>주문</span><span>정산</span></div><div class="ur "><span>김OO</span><span><em class="bd k">관리자</em></span><span>●</span><span>●</span></div><div class="ur "><span>이OO</span><span><em class="bd ">매니저</em></span><span>●</span><span>○</span></div><div class="ur "><span>박OO</span><span><em class="bd ">직원</em></span><span>●</span><span>○</span></div><div class="foot"><span>2단계 인증</span><em class="bd ok">사용 중</em></div></div></div></div></div>
+      <div class="stack care-s"><div class="c1"><div class="ui " aria-hidden="true"><div class="ub"><i></i><i></i><i></i><span>Monitoring</span></div><div class="uc"><div class="kpi"><div><small>가동률</small><b>99.98%</b></div><div><small>응답 p95</small><b>182ms</b></div><div><small>알림</small><b>0</b></div></div><canvas class="wave" aria-hidden="true"></canvas><svg class="spark" viewBox="0 0 300 70" preserveAspectRatio="none"><path pathLength="1" d="M0 52 L25 48 L50 50 L75 40 L100 44 L125 30 L150 36 L175 26 L200 32 L225 20 L250 24 L275 14 L300 18"/></svg><div class="foot"><span>11-28 02:14 응답 지연 감지</span><em class="bd ok">조치 완료</em></div></div></div></div><div class="c2"><div class="ui" aria-hidden="true"><div class="ub"><i></i><i></i><i></i><span>운영 기록</span></div><div class="uc"><div class="ur"><span>11-28 02:14</span><span>응답 지연 감지, 캐시 재설정</span><span><em class="bd ok">완료</em></span></div><div class="ur"><span>11-26 15:40</span><span>예약 화면 문구 수정</span><span><em class="bd ok">완료</em></span></div><div class="ur"><span>11-25 10:05</span><span>정산 엑셀 내보내기 추가</span><span><em class="bd">진행</em></span></div></div></div></div><div class="c3"><div class="ui " aria-hidden="true"><div class="ub"><i></i><i></i><i></i><span>권한 설정</span></div><div class="uc"><div class="ur hd"><span>이름</span><span>역할</span><span>주문</span><span>정산</span></div><div class="ur "><span>김OO</span><span><em class="bd k">관리자</em></span><span>●</span><span>●</span></div><div class="ur "><span>이OO</span><span><em class="bd ">매니저</em></span><span>●</span><span>○</span></div><div class="ur "><span>박OO</span><span><em class="bd ">직원</em></span><span>●</span><span>○</span></div><div class="foot"><span>2단계 인증</span><em class="bd ok">사용 중</em></div></div></div></div></div>
     </div>
   </section>
   <section class="scene end" id="end" data-shape="9" aria-labelledby="h-care">
@@ -968,5 +1127,159 @@ requestAnimationFrame(loop);
 <script>(()=>{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add("in")}),{threshold:.3});document.querySelectorAll(".scene").forEach(x=>io.observe(x));})();</script>
 <script>(()=>{const g=document.querySelector(".g9");if(g)new IntersectionObserver(es=>es.forEach(e=>g.classList.toggle("on",e.isIntersecting)),{threshold:.25}).observe(g);})();</script>
 <script>(()=>{const f=document.querySelector(".fab");if(!f)return;const t=()=>f.classList.toggle("on",scrollY>innerHeight*0.7);addEventListener("scroll",t,{passive:true});t();})();</script>
+<script>
+// 11-30 첫 화면 제목 입자 조립과 숫자 세기(대표 참고 영상 수준)
+(()=>{
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// 숫자 세기: 장면이 보이면 .kpi 숫자가 0부터 올라간다(3 / 3, 03:00처럼 숫자 하나가 아닌 것은 그대로)
+const kio=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;kio.unobserve(e.target);
+ e.target.querySelectorAll('.kpi b').forEach(b=>{const m=b.textContent.trim().match(/^([\d.]+)(%|ms)?$/);if(!m||reduce)return;
+  const to=parseFloat(m[1]),dp=(m[1].split('.')[1]||'').length,u=m[2]||'',t0=performance.now()+300,D=1400;
+  const f=now=>{const k=Math.min(1,Math.max(0,(now-t0)/D)),v=to*(1-Math.pow(1-k,3));b.textContent=v.toFixed(dp)+u;if(k<1)requestAnimationFrame(f)};b.textContent=(0).toFixed(dp)+u;requestAnimationFrame(f);});
+}),{threshold:.3});
+document.querySelectorAll('.scene').forEach(x=>kio.observe(x));
+if(reduce||scrollY>innerHeight*.5)return;
+const h1=document.getElementById('h-hero');if(!h1)return;
+const root=document.documentElement;root.classList.add('ptx');
+const done=()=>{root.classList.add('ptx-done');setTimeout(()=>cv.remove(),700)};
+const cv=document.createElement('canvas');cv.id='ptx';cv.setAttribute('aria-hidden','true');document.body.appendChild(cv);
+const ctx=cv.getContext('2d');const dpr=Math.min(devicePixelRatio||1,2);
+let P=[],t0=0,W=0,H=0,mx=-1e4,my=-1e4;
+addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY},{passive:true});
+function build(){
+ W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;
+ const cs=getComputedStyle(h1),fs=parseFloat(cs.fontSize),ls=parseFloat(cs.letterSpacing)||(-0.065*fs);
+ const off=document.createElement('canvas');off.width=W;off.height=H;const o=off.getContext('2d');
+ o.fillStyle='#fff';o.font=`800 ${fs}px "Pretendard Variable", Pretendard, -apple-system, sans-serif`;o.textBaseline='alphabetic';
+ if('letterSpacing' in o)o.letterSpacing=ls+'px';
+ h1.querySelectorAll(':scope > span').forEach(sp=>{const r=sp.getBoundingClientRect(),tx=sp.textContent.trim();const mt=o.measureText(tx);
+  const asc=mt.actualBoundingBoxAscent||fs*.72;const pad=(r.height-(asc+(mt.actualBoundingBoxDescent||0)))/2;o.fillText(tx,r.left,r.top+Math.max(0,pad)+asc);});
+ const d=o.getImageData(0,0,W,H).data;const step=W<760?3:4;P=[];
+ for(let y=0;y<H;y+=step)for(let x=0;x<W;x+=step){if(d[(y*W+x)*4+3]>128){const a=Math.random()*Math.PI*2,r=Math.max(W,H)*(.35+Math.random()*.6);
+  P.push({tx:x,ty:y,sx:W*.5+Math.cos(a)*r,sy:H*.45+Math.sin(a)*r,dl:(x/W)*.55+Math.random()*.35,ph:Math.random()*6.28,x:0,y:0})}}
+}
+const E=k=>1-Math.pow(1-k,4);
+function frame(now){
+ if(!t0)t0=now;const t=(now-t0)/1000;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+ const fade=t>2.5?Math.max(0,1-(t-2.5)/.6):1;
+ for(const p of P){const k=Math.min(1,Math.max(0,(t-p.dl)/1.25)),e=E(k);
+  let x=p.sx+(p.tx-p.sx)*e,y=p.sy+(p.ty-p.sy)*e;
+  if(k<1){x+=Math.sin(p.ph+t*3)*(1-e)*24;y+=Math.cos(p.ph+t*2.4)*(1-e)*24}
+  const dx=x-mx,dy=y-my,dd=dx*dx+dy*dy;if(dd<4900){const f=(1-Math.sqrt(dd)/70)*14;x+=dx/Math.sqrt(dd+1)*f;y+=dy/Math.sqrt(dd+1)*f}
+  const lit=k<1?.35+.65*e:1;ctx.globalAlpha=lit*fade;ctx.fillStyle=k<1?'#a9c4ff':'#e9eef8';ctx.fillRect(x,y,k<1?1.6:2.2,k<1?1.6:2.2);}
+ if(t>2.5&&!root.classList.contains('ptx-done'))done();
+ if(fade>0)requestAnimationFrame(frame);
+}
+const start=()=>{build();requestAnimationFrame(frame)};
+(document.fonts&&document.fonts.ready?Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1200))]):Promise.resolve()).then(()=>requestAnimationFrame(start));
+addEventListener('scroll',()=>{if(scrollY>40&&!root.classList.contains('ptx-done'))done()},{passive:true});
+})();
+</script>
+<script>
+// 11-30 모션 2차: 알림 숫자 쌓기, 9칸 선 길이 맞추기, Care 점 물결
+(()=>{
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.querySelectorAll('.t9 svg *').forEach(e=>{if(e.tagName!=='text'&&e.tagName!=='tspan')e.setAttribute('pathLength','1')});
+const cio=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;cio.unobserve(e.target);if(reduce)return;
+ const b=e.target,to=+b.dataset.count;let n=3;b.textContent=n;const id=setInterval(()=>{n++;b.textContent=n;if(n>=to)clearInterval(id)},260)}),{threshold:.6});
+document.querySelectorAll('[data-count]').forEach(b=>cio.observe(b));
+document.querySelectorAll('canvas.wave').forEach(cv=>{
+ const ctx=cv.getContext('2d');let on=false,raf=0;const dpr=Math.min(devicePixelRatio||1,2);
+ const size=()=>{cv.width=cv.clientWidth*dpr;cv.height=cv.clientHeight*dpr};size();addEventListener('resize',size);
+ const draw=now=>{const W=cv.width,H=cv.height,t=now/1000;ctx.clearRect(0,0,W,H);const cols=Math.floor(W/(7*dpr)),rows=6;
+  for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){const x=(i+.5)*W/cols,ph=i*.18-t*2.2+j*.5,y=H*.5+Math.sin(ph)*H*.26*(1-j/rows*.6)+(j-rows/2)*H*.07;
+   const a=.25+.75*(.5+.5*Math.sin(ph));ctx.globalAlpha=a*(1-j/rows*.7);ctx.fillStyle=j===0?'#a9c4ff':'#5a78c0';ctx.fillRect(x,y,1.6*dpr,1.6*dpr)}
+  if(on)raf=requestAnimationFrame(draw)};
+ new IntersectionObserver(([e])=>{on=e.isIntersecting&&!reduce;cancelAnimationFrame(raf);if(on)raf=requestAnimationFrame(draw);else if(reduce)draw(0)}).observe(cv);
+});
+})();
+</script>
+<script>
+// 11-30 모션 3차: 장 제목 입자 조립(첫 화면과 같은 방식, 장마다 한 번)
+(()=>{
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+const hs=[...document.querySelectorAll('.ch h2')];hs.forEach(h=>h.classList.add('pt-wait'));
+const E=k=>1-Math.pow(1-k,4);
+function run(h){
+ const r=h.getBoundingClientRect(),PAD=160,W=Math.ceil(r.width+PAD*2),H=Math.ceil(r.height+PAD*2),dpr=Math.min(devicePixelRatio||1,2);
+ const cv=document.createElement('canvas');cv.className='ptc';cv.setAttribute('aria-hidden','true');cv.width=W*dpr;cv.height=H*dpr;
+ Object.assign(cv.style,{left:(r.left+scrollX-PAD)+'px',top:(r.top+scrollY-PAD)+'px',width:W+'px',height:H+'px'});document.body.appendChild(cv);
+ const cs=getComputedStyle(h),fs=parseFloat(cs.fontSize),ls=parseFloat(cs.letterSpacing)||0;
+ const off=document.createElement('canvas');off.width=W;off.height=H;const o=off.getContext('2d');o.fillStyle='#fff';
+ o.font=`${cs.fontWeight} ${fs}px "Pretendard Variable", Pretendard, -apple-system, sans-serif`;if('letterSpacing' in o)o.letterSpacing=ls+'px';
+ const tx=h.textContent.trim(),mt=o.measureText(tx),asc=mt.actualBoundingBoxAscent||fs*.72,des=mt.actualBoundingBoxDescent||0;
+ const al=cs.textAlign==='center'?(r.width-mt.width)/2:0;o.fillText(tx,PAD+al,PAD+(r.height-(asc+des))/2+asc);
+ const d=o.getImageData(0,0,W,H).data,step=fs>60?3:2,P=[];
+ for(let y=0;y<H;y+=step)for(let x=0;x<W;x+=step)if(d[(y*W+x)*4+3]>128){const a=Math.random()*6.28,q=PAD*(.6+Math.random()*.9);P.push({tx:x,ty:y,sx:x+Math.cos(a)*q,sy:y+Math.sin(a)*q,dl:(x/W)*.35+Math.random()*.25})}
+ const ctx=cv.getContext('2d');let t0=0;
+ const f=now=>{if(!t0)t0=now;const t=(now-t0)/1000;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);const fade=t>1.5?Math.max(0,1-(t-1.5)/.45):1;
+  for(const p of P){const k=Math.min(1,Math.max(0,(t-p.dl)/.9)),e=E(k);ctx.globalAlpha=(.3+.7*e)*fade;ctx.fillStyle=k<1?'#a9c4ff':'#eef1f6';ctx.fillRect(p.sx+(p.tx-p.sx)*e,p.sy+(p.ty-p.sy)*e,1.7,1.7)}
+  if(t>1.45&&!h.classList.contains('pt-show')){h.classList.add('pt-show');h.classList.remove('pt-wait')}
+  if(fade>0)requestAnimationFrame(f);else cv.remove()};
+ requestAnimationFrame(f);
+}
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);run(e.target)}),{threshold:.6});
+(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(()=>hs.forEach(h=>io.observe(h)));
+// 새 주문 강조는 잠깐만
+document.querySelectorAll('.ur.nw').forEach(r=>{const n=r.nextElementSibling;if(n)r.style.setProperty('--pb',getComputedStyle(n).paddingTop)});
+document.querySelectorAll('.ur.nw').forEach(r=>new IntersectionObserver(([e],o)=>{if(e.isIntersecting){o.disconnect();setTimeout(()=>r.classList.add('cool'),3800)}},{threshold:.5}).observe(r));
+})();
+</script>
+<script>
+// 11-30 장면(스크롤에 고정, 위치에 따라 진행): Build 입자 글자와 설계선, Run 숫자와 막대, Care 점 방향장
+(()=>{
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const header=document.querySelector('header');const st=[...document.querySelectorAll('.stg')];
+const dpr=Math.min(devicePixelRatio||1,2);let mx=-1e4,my=-1e4;addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY},{passive:true});
+const E=k=>1-Math.pow(1-k,3),C=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+document.querySelectorAll('.wf *').forEach(e=>e.setAttribute('pathLength','1'));
+const S=st.map(el=>{const cv=el.querySelector('.stg-cv'),ctx=cv.getContext('2d'),w=el.querySelector('.stg-w');return {el,cv,ctx,w,key:el.dataset.stage,P:null,W:0,H:0,vis:false}});
+function size(s){s.W=innerWidth;s.H=innerHeight;s.cv.width=s.W*dpr;s.cv.height=s.H*dpr;s.P=null}
+function particles(s){ // 큰 글자를 점으로
+ const r=s.w.getBoundingClientRect(),ir=s.el.querySelector('.stg-in').getBoundingClientRect(),cs=getComputedStyle(s.w),fs=parseFloat(cs.fontSize);
+ const o=document.createElement('canvas').getContext('2d',{willReadFrequently:true});o.canvas.width=s.W;o.canvas.height=s.H;
+ o.fillStyle='#fff';o.font=`800 ${fs}px "Pretendard Variable", Pretendard, -apple-system, sans-serif`;if('letterSpacing' in o)o.letterSpacing=(parseFloat(cs.letterSpacing)||-.065*fs)+'px';
+ const mt=o.measureText(s.w.textContent),asc=mt.actualBoundingBoxAscent||fs*.72;o.fillText(s.w.textContent,r.left-ir.left,r.top-ir.top+(r.height-asc)/2+asc);
+ const d=o.getImageData(0,0,s.W,s.H).data,step=s.W<760?3:4,P=[];
+ for(let y=0;y<s.H;y+=step)for(let x=0;x<s.W;x+=step)if(d[(y*s.W+x)*4+3]>128)P.push({tx:x,ty:y,sx:Math.random()*s.W,sy:Math.random()*s.H,dl:Math.random()*.35});
+ s.P=P;
+}
+function frame(now){
+ const t=now/1000;let tone=null;
+ for(const s of S){
+  const r=s.el.getBoundingClientRect(),span=r.height-innerHeight,p=C(-r.top/Math.max(1,span));
+  if(r.top<=68&&r.bottom>=68)tone=s.key;
+  s.vis=r.bottom>0&&r.top<innerHeight;if(!s.vis)continue;
+  s.el.style.setProperty('--p',p.toFixed(4));s.el.style.setProperty('--sub',C((p-.62)*5).toFixed(3));
+  if(s.W!==innerWidth||s.H!==innerHeight)size(s);
+  const c=s.ctx;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,s.W,s.H);
+  const ink=s.key==='build'?'255,255,255':'15,14,10';
+  if(s.key==='build'){ // 0~0.35 점이 모여 Build., 0.3~0.75 설계선
+   if(!s.P)particles(s);const k=C(p/.32);
+   for(const q of s.P){const e=E(C((k-q.dl)/(1-q.dl))),x=q.sx+(q.tx-q.sx)*e,y=q.sy+(q.ty-q.sy)*e+Math.sin(t*2+q.sx)*(1-e)*10;c.fillStyle=`rgba(${ink},${.35+.65*e})`;c.fillRect(x,y,2.8,2.8)}
+   s.el.style.setProperty('--wf',C((p-.3)/.45).toFixed(3));
+  }else if(s.key==='run'){ // 숫자
+   const b=s.el.querySelector('.stg-num b');b.textContent=(99.98*E(C((p-.08)/.5))).toFixed(2);
+   if(!s.P)particles(s);const k=C(p/.25);for(const q of s.P){const e=E(C((k-q.dl)/(1-q.dl)));c.fillStyle=`rgba(${ink},${.3+.7*e})`;c.fillRect(q.sx+(q.tx-q.sx)*e,q.sy+(q.ty-q.sy)*e,2.8,2.8)}
+  }else{ // Care: 점 방향장. 스크롤과 함께 소용돌이가 풀려 한 방향으로 정렬(관리되는 상태), 마우스 주변은 비켜 돈다
+   const g=s.W<760?22:30,cols=Math.ceil(s.W/g)+1,rows=Math.ceil(s.H/g)+1,calm=E(C((p-.15)/.6)),cx=s.W*.5,cy=s.H*.55;
+   c.strokeStyle=`rgba(${ink},.82)`;c.lineWidth=2;c.lineCap='round';c.beginPath();
+   const ir=s.el.querySelector('.stg-in').getBoundingClientRect(),holes=[s.w,s.el.querySelector('.stg-s'),s.el.querySelector('.stg-chips')].map(el=>{const q=el.getBoundingClientRect();return [q.left-ir.left-14,q.right-ir.left+14,q.top-ir.top-10,q.bottom-ir.top+10]});
+   for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){const x=i*g,y=j*g,dx=x-cx,dy=y-cy;if(y<70||(calm>.3&&holes.some(h=>x>h[0]&&x<h[1]&&y>h[2]&&y<h[3])))continue;
+    let a=Math.atan2(dy,dx)+Math.PI/2+Math.sin(t*.8+i*.3+j*.2)*.6;a=a*(1-calm)+(-.35)*calm;
+    const ddx=x-mx,ddy=y-my,dd=Math.hypot(ddx,ddy);if(dd<160)a+=(1-dd/160)*Math.atan2(ddy,ddx);
+    const L=g*.32;c.moveTo(x-Math.cos(a)*L,y-Math.sin(a)*L);c.lineTo(x+Math.cos(a)*L,y+Math.sin(a)*L)}
+   c.stroke();
+   if(!s.P)particles(s);const k=C(p/.3);for(const q of s.P){const e=E(C((k-q.dl)/(1-q.dl)));c.fillStyle=`rgba(${ink},${.3+.7*e})`;c.fillRect(q.sx+(q.tx-q.sx)*e,q.sy+(q.ty-q.sy)*e,3,3)}
+  }
+ }
+ header.classList.toggle('on-stage',!!tone);header.style.setProperty('--stg-fg',tone==='build'?'#fff':'#0b0b0b');
+ requestAnimationFrame(frame);
+}
+if(reduce){S.forEach(s=>{s.w.style.opacity=1;const b=s.el.querySelector('.stg-num b');if(b)b.textContent='99.98'});return}
+(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(()=>requestAnimationFrame(frame));
+addEventListener('resize',()=>S.forEach(s=>s.P=null));
+})();
+</script>
 </body>
 </html>
