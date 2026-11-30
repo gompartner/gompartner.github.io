@@ -20,7 +20,7 @@ function Open({ c, className, children }: { c: WorkCase; className: string; chil
 
 export function WorksBoard() {
   return (
-    <BoardShell no="04" en="WORKS" kw="홈페이지 제작 사례" ice="직접 만들어 " title={"운영하는 작업"} lead="곰파트너가 직접 개발해 매일 개선하며 운영하는 서비스입니다.">
+    <BoardShell no="04" en="WORKS" kw="홈페이지 제작 사례" ice="직접 만들어 " title={"운영하는 작업"} lead="곰파트너가 직접 개발해 지금 실제로 쓰이는 서비스입니다.">
       <ol className="mt-14 space-y-24 md:mt-20 md:space-y-36" role="list">
         {workCases.map((c, i) => (
           <li key={c.id} id={c.id} className="scroll-mt-24">

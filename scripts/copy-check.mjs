@@ -24,6 +24,11 @@ const WORDS = [
   [/고르면[^.]{0,30}나옵니다/, "선택하면 ~를 확인할 수 있습니다"],
   [/맡깁니다|^맡기기$/, "맡기실 수 있습니다, 견적 요청하기"],
   [/^앗,|지웠어요/, "페이지를 찾을 수 없습니다"],
+  // 11-28 트렌드 판에서 대표가 짚은 말: 구어체, 호칭, 과장
+  [/따로 놀|놀고 있|알게 됩니다만|지킵니다|지켜 드립니다/, "따로 운영되는, 관리합니다"],
+  [/귀사|고객님|대표님/, "주어를 빼거나 \"고객\""],
+  [/한 관문|관문으로/, "API 게이트웨이, 단일 진입점"],
+  [/매일 고칩니다|매일 개선|끝나지 않/, "운영과 유지보수를 맡아 드립니다"],
 ];
 const VERB_END = /(니다|어요|아요|해요|세요|하고|하며|해서|하면|되고|이고|는지|은지|는데|으며)[.?!]?$/;
 
@@ -128,7 +133,11 @@ export function checkOut(outDir = "out") {
   let warns = 0;
   for (const f of pages) {
     const rel = "/" + path.relative(outDir, f);
-    const r = checkHtml(fs.readFileSync(f, "utf8"), /^\/(knowledge|insight|jaryo)/.test(rel));
+    const html = fs.readFileSync(f, "utf8");
+    const r = checkHtml(html, /^\/(knowledge|insight|jaryo)/.test(rel));
+    // 옛 곰 로고(11-28 제거): 지금 로고는 /images/bear-avatar.webp
+    const old = html.match(/\/images\/logo(-bear)?\.(svg|png)/);
+    if (old) r.errors.push(`옛 로고 ${old[0]} 대신 /images/bear-avatar.webp`);
     warns += r.warns;
     if (r.errors.length) bad.push({ page: "/" + path.relative(outDir, f).replace(/(index)?\.html$/, "").replace(/\/$/, ""), errors: r.errors });
   }
