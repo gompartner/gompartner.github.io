@@ -519,17 +519,6 @@
   .embed .hero { height: 100vh; min-height: 0; background: #0f1b3d; }
   .embed .hero h1 { visibility: hidden; }
   .embed.no-gl .list, .embed .no-gl .list { display: block !important; }
-  /* 11-04 3D가 0.6초 안에 안 뜰 때만 곰 로딩(키오스크 3D 체험과 같은 모양). 빨리 뜨면 나오지 않는다 */
-  .boot { position: absolute; inset: 0; z-index: 3; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; pointer-events: none; }
-  .boot.on { display: flex; }
-  .gl-on .boot, .no-gl .boot { display: none !important; }
-  .boot img { width: 88px; height: 88px; border-radius: 50%; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25); animation: boot-bob 1.6s ease-in-out infinite; }
-  .boot p { margin: 0; font-size: 14px; font-weight: 700; color: rgba(243, 236, 226, 0.85); }
-  .boot i { display: block; width: 160px; height: 4px; border-radius: 2px; background: rgba(243, 236, 226, 0.15); overflow: hidden; }
-  .boot i::after { content: ""; display: block; width: 40%; height: 100%; border-radius: 2px; background: rgba(243, 236, 226, 0.55); animation: boot-run 1.2s ease-in-out infinite; }
-  @keyframes boot-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
-  @keyframes boot-run { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
-  @media (prefers-reduced-motion: reduce) { .boot img, .boot i::after { animation: none; } }
 </style>
 <script type="importmap">
 { "imports": {
@@ -537,6 +526,7 @@
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
 } }
 </script>
+<script src="/3d/gp-loader.js" data-auto data-zoom="allow"></script>
 </head>
 <body>
 <!-- 11-03 본 사이트(gompartner.co.kr)와 같은 머리글, 서비스 탭. 메뉴를 바꾸면 포트폴리오-사이트 components/classic/ClassicHeader.tsx, pricing/tabs.ts 와 같이 맞춘다 -->
@@ -577,15 +567,6 @@
 </nav>
 
 <div class="hero" id="hero">
-  <div class="boot" id="boot" aria-live="polite"><img src="/images/bear-avatar.webp" alt="" width="88" height="88"><i></i><p id="boot-t">3D 마을 준비 중</p></div>
-  <script>
-    // 0.6초가 지나도 3D가 안 떴으면 곰 로딩을 보인다
-    setTimeout(function () {
-      if (document.body.classList.contains('gl-on') || document.body.classList.contains('no-gl')) return;
-      if (new URLSearchParams(location.search).get('lang') === 'en') document.getElementById('boot-t').textContent = 'Loading the 3D village';
-      document.getElementById('boot').classList.add('on');
-    }, 600);
-  </script>
   <canvas id="gl" aria-label="카탈로그 마을 3D 화면. 건물 이름표를 누르면 해당 카탈로그를 엽니다."></canvas>
   <svg class="draft" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
     <path pathLength="1" vector-effect="non-scaling-stroke" d="M10 62 L50 44 L90 62 L50 80 Z"/>
