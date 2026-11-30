@@ -122,7 +122,7 @@ export function boardServiceLd(opts: {
   return {
     ...serviceLd(opts.name, opts.description, opts.path),
     areaServed: { "@type": "Country", name: "대한민국" },
-    offers: opts.offers.map((o) => ({
+    ...(opts.offers.length ? { offers: opts.offers.map((o) => ({
       "@type": "Offer",
       name: o.name,
       ...(o.description ? { description: o.description } : {}),
@@ -135,7 +135,7 @@ export function boardServiceLd(opts: {
         priceCurrency: "KRW",
         valueAddedTaxIncluded: false,
       },
-    })),
+    })) } : {}),
     ...(opts.catalog
       ? {
           hasOfferCatalog: {

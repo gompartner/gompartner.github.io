@@ -7,7 +7,7 @@ import { maintenanceFaq, maintenanceServices, replyTerm } from "@/data/classic/m
 import { breadcrumbLd, boardServiceLd, pageMeta } from "@/lib/seo";
 
 const path = "/maintenance";
-const description = "홈페이지 유지보수는 건별 30,000원부터, 월 유지관리는 월 60만 원부터(1년 계약)입니다. 오류 수정과 업체 변경, 보안 업데이트를 맡습니다.";
+const description = "홈페이지 유지보수는 건별 30,000원부터, 월 유지관리는 범위 확인 후 견적(1년 계약)입니다. 오류 수정과 업체 변경, 보안 업데이트를 맡습니다.";
 
 // 11-26 유지보수 한 판으로 바꿈(예전 긴 문서 페이지와 하위 페이지 6종은 내림, 옛 주소는 이 판으로 넘긴다). 11-27 판 아래 안내(CareGuide)도 내려 판 하나만 둔다
 export const metadata: Metadata = pageMeta({
@@ -34,7 +34,7 @@ const takeoverFree = Object.values(maintenanceFaq).flat().find((f) => f.q === "�
 const careFaq = [
   { q: takeoverFree.q, a: takeoverFree.a },
   { q: "요청하면 언제 답을 받습니까?", a: `${replyTerm}합니다. 회신할 때 원인과 처리 기간, 금액을 함께 안내하고 동의하시면 작업합니다.` },
-  { q: "월 유지관리는 무엇을 맡고 금액은 얼마입니까?", a: "월 1회 정기 점검과 수정 요청을 월 단위로 맡습니다. 만료일과 백업도 함께 챙깁니다. 월 60만 원부터이고 1년 단위로 계약합니다(부가세 별도)." },
+  { q: "월 유지관리는 무엇을 맡고 금액은 어떻게 정합니까?", a: "월 1회 정기 점검과 수정 요청을 월 단위로 맡습니다. 만료일과 백업도 함께 챙깁니다. 금액은 맡을 범위를 확인한 뒤 견적으로 드리고 1년 단위로 계약합니다." },
 ];
 
 export default function MaintenancePage() {

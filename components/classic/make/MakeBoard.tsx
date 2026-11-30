@@ -5,7 +5,6 @@ import Image from "next/image";
 import { Check } from "lucide-react";
 import { BoardClose, BoardShell } from "@/components/classic/board/ui";
 import { NEW_TAB, NewTabMark } from "@/components/classic/NewTab";
-import { manwon } from "@/data/classic/pricing";
 import { kinds } from "@/components/classic/make/kinds";
 
 // 11-26 제작 한 판(사용자 "제작 한 판, 유지보수 한 판, 비용 한 판, 카탈로그 한 판", "각자 유닛으로 만들어 일원화가 안 됨").
@@ -18,7 +17,7 @@ export function MakeBoard({ children }: { children?: ReactNode }) {
   const [on, setOn] = useState(0);
   const k = kinds[on];
   return (
-    <BoardShell no="01" en="BUILD" kw="홈페이지 제작" ice="무엇을" title=" 만들까요" lead="종류를 선택하면 제작 사례와 금액, 기간을 바로 확인할 수 있습니다.">
+    <BoardShell no="01" en="BUILD" kw="홈페이지 제작" ice="무엇을" title=" 만들까요" lead="종류를 선택하면 제작 사례와 구성, 기간을 바로 확인할 수 있습니다. 금액은 상담 뒤 견적서로 드립니다.">
           <div className="mt-10 grid gap-6 md:mt-14 lg:grid-cols-[300px_1fr] lg:gap-10">
             {/* 종류 고르기: 넓은 화면은 세로 목록, 좁은 화면은 옆으로 넘기는 줄 */}
             <div role="tablist" aria-label="제작 종류" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2 [scrollbar-width:none] lg:mx-0 lg:block lg:space-y-1 lg:overflow-visible lg:px-0 lg:pb-0 [&::-webkit-scrollbar]:hidden">
@@ -93,8 +92,8 @@ export function MakeBoard({ children }: { children?: ReactNode }) {
                     <li key={p.id} className={`bd-in flex flex-col rounded-[24px] p-6 md:p-7 ${i === 1 ? "bg-[#256ef4] text-white" : "border border-white/12 bg-[#121722]"}`} style={{ "--d": `${0.06 + i * 0.06}s` } as React.CSSProperties}>
                       <h3 className="text-[19px] font-[800] tracking-[-0.03em] md:text-[21px]">{p.name}</h3>
                       <p className={`mt-1 break-keep text-[15px] leading-[1.6] ${i === 1 ? "text-white" : "text-[#aab2bf]"}`}>{p.summary}</p>
-                      <p className="mt-6 text-[34px] font-[800] leading-none tracking-[-0.05em] md:text-[40px]">{manwon(p.price)}</p>
-                      <p className={`mt-2 text-[15px] font-bold ${i === 1 ? "text-white" : "text-[#7aa7ff]"}`}>제작 기간 {p.period ?? `${p.days}일`}</p>
+                      <p className={`mt-6 text-[15px] font-bold ${i === 1 ? "text-white" : "text-[#7aa7ff]"}`}>제작 기간</p>
+                      <p className="mt-2 text-[34px] font-[800] leading-none tracking-[-0.05em] md:text-[40px]">{p.period ?? `${p.days}일`}</p>
                       <ul className={`mt-6 space-y-2.5 border-t pt-5 ${i === 1 ? "border-white/30" : "border-white/12"}`} role="list">
                         {p.includes.map((t) => (
                           <li key={t} className="flex items-start gap-2 break-keep text-[15px] leading-[1.5]">
@@ -114,7 +113,7 @@ export function MakeBoard({ children }: { children?: ReactNode }) {
                   </p>
                 </div>
               )}
-              <p className="mt-4 text-[14px] text-[#8a94a6]">금액은 부가세 별도입니다.</p>
+              <p className="mt-4 break-keep text-[14px] text-[#8a94a6]">금액은 범위와 일정을 확인한 뒤 견적서로 드립니다(부가세 별도).</p>
             </div>
           </div>
 

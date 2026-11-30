@@ -5,7 +5,6 @@ import { ContactForm } from "@/components/classic/contact/ContactForm";
 import { NearImage } from "@/components/classic/NearImage";
 import { HeroBuild } from "@/components/classic/HeroBuild";
 import { Assemble } from "@/components/classic/Assemble";
-import { appPlans, manwon, plans } from "@/data/classic/pricing";
 import { profile } from "@/data/classic/profile";
 import { NewTabMark } from "@/components/classic/NewTab";
 import { cssMin } from "@/lib/cssMin";
@@ -39,9 +38,9 @@ html:has(.gp-home) [aria-label="전화와 카카오톡 상담"] { display: none;
 type Tone = "blue" | "white" | "yellow" | "line";
 // 11-28 대표 문구: 제작은 급한 당일 오픈, 시스템은 개선점 도출과 단계 오픈, 앱은 사내용부터 스토어까지 기술 검토, 유지보수는 매월 분석과 함께 개선
 const services: { no: string; name: string; body: string; price: string; href: string; tone: Tone; span: string }[] = [
-  { no: "01", name: "웹사이트 제작", body: "미완성 사이트도 급하면 당일 오픈합니다", price: `${manwon(plans[0].price)}부터`, href: "/make", tone: "blue", span: "md:col-span-4" },
+  { no: "01", name: "웹사이트 제작", body: "미완성 사이트도 급하면 당일 오픈합니다", price: "규모 확인 후 견적", href: "/make", tone: "blue", span: "md:col-span-4" },
   { no: "02", name: "업무 시스템 개발", body: "개선 사항을 도출해 단계적으로 오픈합니다", price: "요구사항 확인 후 견적", href: "/make", tone: "white", span: "md:col-span-2" },
-  { no: "03", name: "앱 개발", body: "기술 검토 후 사내용부터 스토어 앱까지 개발합니다", price: `${manwon(appPlans[0].price)}부터`, href: "/make", tone: "yellow", span: "md:col-span-2" },
+  { no: "03", name: "앱 개발", body: "기술 검토 후 사내용부터 스토어 앱까지 개발합니다", price: "기술 검토 후 견적", href: "/make", tone: "yellow", span: "md:col-span-2" },
   { no: "04", name: "유지보수와 고도화", body: "매월 분석해 개선점을 찾고 함께 고도화합니다", price: "건별 30,000원부터", href: "/maintenance", tone: "line", span: "md:col-span-4" },
 ];
 const tones: Record<Tone, { box: string; sub: string; no: string; arrow: string }> = {
