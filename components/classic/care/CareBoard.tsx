@@ -1,9 +1,9 @@
 "use client";
 
 import { Fragment, useState, type ReactNode } from "react";
-import { FileText } from "lucide-react";
+import { ArrowUpRight, Check, FileText } from "lucide-react";
 import { BoardClose, BoardShell } from "@/components/classic/board/ui";
-import { maintenanceServices, maintenanceSteps } from "@/data/classic/maintenance";
+import { maintenanceServices, maintenanceSteps, replyTerm } from "@/data/classic/maintenance";
 
 // 11-26 유지보수 한 판. 방향 셋: (1) 서비스 6종 설명 문서를 어둡게 (2) 요금표 한 장 (3) 손님이 자기 상황을 고르면 답이 나오는 판.
 // 유지보수를 찾는 사람은 서비스 이름(유지관리, 고도화)을 모르고 자기 상황만 안다. 그래서 (3): 상황 여섯 가지를 먼저 보여 주고,
@@ -21,12 +21,35 @@ const cases: { q: string; id: string; a: string; price: string; note: string; c:
 
 /** children: 판 아래 안내 칸(11-27 CareGuide를 내려 지금은 넣는 것이 없다) */
 export function CareBoard({ children }: { children?: ReactNode }) {
-  const [on, setOn] = useState(0);
+  // 11-28 첫 화면은 주력 이어받기(검색어 "유지보수 업체 변경"). 상황 판도 이어받기를 먼저 펼친다
+  const [on, setOn] = useState(2);
   const k = cases[on];
   const s = svc(k.id);
   return (
-    <BoardShell no="02" en="CARE" kw="홈페이지 유지보수" ice="지금 " title="어떤 상황인가요" lead="상황을 선택하면 작업 내용과 금액, 제공 문서를 확인할 수 있습니다.">
-      <div role="tablist" aria-label="상황" className="mt-10 grid gap-3 md:mt-14 lg:grid-cols-3">
+    <BoardShell no="02" en="CARE" kw="홈페이지 유지보수" ice="연락이 끊긴 홈페이지, " title="이어받아 관리해 드립니다" lead="만든 업체와 연락이 안 되어도 괜찮습니다. 사이트와 계정을 인수해 점검하고 유지보수를 이어 갑니다.">
+      {/* 11-28 첫 화면 3초 시험: 무엇을, 혜택, 문의 버튼, 안심 문구를 한 번에(상위 업체 딱개발 첫 화면과 비교해 보강) */}
+      <div className="mt-8 flex flex-col gap-6 rounded-[28px] border border-white/15 bg-[#121722] p-7 md:mt-10 md:flex-row md:items-center md:justify-between md:p-10">
+        <div>
+          <p className="text-[36px] font-[800] leading-[1.15] tracking-[-0.05em] md:text-[48px]">인수 점검과<br className="md:hidden" /> 보고서 무료</p>
+          <p className="mt-3 break-keep text-[16px] text-[#c9ced6] md:text-[17px]">이후 수정은 건별 30,000원부터(부가세 별도)</p>
+          <ul role="list" className="mt-5 flex flex-col gap-2 text-[15px] text-[#e3e7ee] md:flex-row md:flex-wrap md:gap-x-6">
+            {["작업 전 전체 백업", "금액 먼저 안내, 동의 후 작업", replyTerm].map((t) => (
+              <li key={t} className="flex items-center gap-2"><Check aria-hidden size={16} className="text-[#7aa7ff]" />{t}</li>
+            ))}
+          </ul>
+        </div>
+        {/* 11-28 예전 무료 이어받기 띠처럼 주소를 바로 넣는다. 신청서가 ?site=&promo=takeover 를 읽어 문의 내용을 채운다 */}
+        <form action="/contact" method="get" className="flex w-full items-center gap-1 rounded-full bg-white p-1.5 md:w-[460px] md:shrink-0">
+          <input type="hidden" name="promo" value="takeover" />
+          <label htmlFor="cr-site" className="sr-only">홈페이지 주소</label>
+          <input id="cr-site" name="site" type="text" inputMode="url" autoComplete="url" placeholder="홈페이지 주소" className="min-w-0 flex-1 bg-transparent px-4 text-[16px] text-[#15171c] outline-none placeholder:text-[#8a94a6]" />
+          <button type="submit" data-gtm-cta="care_takeover_check" className="inline-flex h-12 shrink-0 items-center gap-1.5 rounded-full bg-[#15171c] px-5 text-[16px] font-bold text-white hover:bg-[#2b2f38]">
+            무료 점검 신청 <ArrowUpRight size={17} aria-hidden />
+          </button>
+        </form>
+      </div>
+      <p className="mt-14 text-[15px] font-bold text-[#7aa7ff] md:mt-20">다른 상황별 작업과 금액</p>
+      <div role="tablist" aria-label="상황" className="mt-4 grid gap-3 lg:grid-cols-3">
         {cases.map((x, i) => (
           <Fragment key={x.q}>
           <button
