@@ -20,7 +20,7 @@ export const KINDS = [
 ] as const;
 type KindId = (typeof KINDS)[number]["id"];
 
-export const BUDGETS = ["30만 원 미만", "30만~50만 원", "50만~100만 원", "100만 원 이상", "협의"] as const;
+export const BUDGETS = ["500만 원 미만", "500만~1,000만 원", "1,000만~3,000만 원", "3,000만 원 이상", "정하지 않음"] as const;
 
 // 오류가 나면 이 순서대로 첫 칸에 초점을 옮긴다
 const FIELD_IDS: Record<string, string> = { name: "cc-name", phone: "cc-phone", email: "cc-email", message: "cc-message", agree: "cc-agree" };

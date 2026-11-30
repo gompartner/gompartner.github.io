@@ -12,8 +12,8 @@ import { maintenanceServices, maintenanceSteps, replyTerm } from "@/data/classic
 const svc = (id: string) => maintenanceServices.find((s) => s.id === id)!;
 const cases: { q: string; id: string; a: string; price: string; note: string; c: string }[] = [
   { q: "사이트가 열리지 않아요", id: "fix", a: "다른 요청보다 우선 처리합니다. 원인을 찾는 동안 백업본으로 먼저 복구합니다.", price: "원인 확인 후 견적", note: "금액을 먼저 알려 드리고, 동의하시면 작업합니다", c: "#ff8a70" },
-  { q: "글자나 사진을 바꾸고 싶어요", id: "fix", a: "문구, 가격, 사진, 공지를 요청하신 그대로 고칩니다. 월 계약 없이 건별로 맡기실 수 있습니다.", price: "건별 30,000원부터", note: "2영업일 안에 반영합니다", c: "#ffd84d" },
-  { q: "만든 업체와 연락이 안 돼요", id: "takeover", a: "사이트와 계정을 인수해 현재 상태를 점검하고 유지보수를 이어 갑니다.", price: "인수 점검 무료", note: "이후 수정은 건별 30,000원부터입니다", c: "#7aa7ff" },
+  { q: "글자나 사진을 바꾸고 싶어요", id: "fix", a: "문구, 가격, 사진, 공지를 요청하신 그대로 고칩니다. 월 계약 없이 건별로 맡기실 수 있습니다.", price: "건별 견적", note: "금액을 먼저 알려 드리고 2영업일 안에 반영합니다", c: "#ffd84d" },
+  { q: "만든 업체와 연락이 안 돼요", id: "takeover", a: "사이트와 계정을 인수해 현재 상태를 점검하고 유지보수를 이어 갑니다.", price: "인수 점검 무료", note: "이후 수정은 금액을 먼저 알려 드리고 건별로 맡습니다", c: "#7aa7ff" },
   { q: "사이트가 느려졌어요", id: "perf", a: "속도 저하 구간을 측정해 원인을 찾고 개선 방안과 기대 효과를 보고서로 드린 뒤 작업합니다.", price: "진단 후 견적", note: "진단 결과를 먼저 드립니다", c: "#ffffff" },
   { q: "AI 도구로 만든 걸 오픈하고 싶어요", id: "ai-site", a: "직접 만드신 서비스의 보안과 결제, 서버를 점검하고 보완해 실서비스로 운영할 수 있게 합니다.", price: "범위 확인 후 견적", note: "사용하시던 도구로 계속 수정할 수 있게 유지합니다", c: "#7aa7ff" },
   { q: "매달 맡아 줄 곳이 필요해요", id: "monthly", a: "월 1회 정기 점검과 수정 요청을 월 단위로 맡습니다. 만료일과 백업도 함께 챙깁니다.", price: "범위 확인 후 견적", note: "1년 단위로 계약합니다", c: "#ffd84d" },
@@ -31,7 +31,7 @@ export function CareBoard({ children }: { children?: ReactNode }) {
       <div className="mt-8 flex flex-col gap-6 rounded-[28px] border border-white/15 bg-[#121722] p-7 md:mt-10 md:flex-row md:items-center md:justify-between md:p-10">
         <div>
           <p className="text-[36px] font-[800] leading-[1.15] tracking-[-0.05em] md:text-[48px]">인수 점검과<br className="md:hidden" /> 보고서 무료</p>
-          <p className="mt-3 break-keep text-[16px] text-[#c9ced6] md:text-[17px]">이후 수정은 건별 30,000원부터(부가세 별도)</p>
+          <p className="mt-3 break-keep text-[16px] text-[#c9ced6] md:text-[17px]">이후 수정은 금액을 먼저 알려 드리고 건별로 맡습니다</p>
           <ul role="list" className="mt-5 flex flex-col gap-2 text-[15px] text-[#e3e7ee] md:flex-row md:flex-wrap md:gap-x-6">
             {["작업 전 전체 백업", "금액 먼저 안내, 동의 후 작업", replyTerm].map((t) => (
               <li key={t} className="flex items-center gap-2"><Check aria-hidden size={16} className="text-[#7aa7ff]" />{t}</li>
