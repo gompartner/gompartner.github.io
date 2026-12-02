@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { readAttribution } from "@/lib/attribution";
 import { useSearchParams } from "next/navigation";
-import { ChevronDown, FileText, MessageCircle } from "lucide-react";
+import { BadgeCheck, ChevronDown, FileText, MessageCircle } from "lucide-react";
 import { openChannelChat } from "@/components/layout/ChannelTalk";
 import { LEAD_ENDPOINT } from "@/data/classic/leadEndpoint";
 import { profileLink } from "@/data/classic/companyProfile";
@@ -172,23 +172,39 @@ export function ContactForm({ compact = false }: { compact?: boolean } = {}) {
           <MessageCircle size={18} aria-hidden />
           채팅으로 이어서 문의
         </button>
-        {/* 12-02 접수한 사람을 카카오 채널 친구로(사용자 "친구 모객"). 친구추가 감사 쿠폰은 친구가 아니면 채널 추가가 먼저 뜬다 */}
+        </div>
+        {/* 12-02 접수한 사람을 카카오 채널 친구로(사용자 "친구 모객"). 카카오톡 채널 홈 카드 모양(구글 블로그 글 끝과 같은 카드). 친구가 아니면 채널 추가가 먼저 뜬다 */}
         <a
           href="https://pf.kakao.com/_JxntWX/coupons"
           target="_blank"
           rel="noopener"
           data-gtm-cta="contact_done_kakao_coupon"
-          className="keep-light mt-6 flex items-center gap-4 rounded-2xl px-5 py-4 text-[#15171c] transition-transform hover:-translate-y-0.5"
-          style={{ background: "#FEE500" }}
+          className="keep-light mt-6 block overflow-hidden rounded-[20px] border border-[#e5e5e5] no-underline"
+          style={{ background: "#fff", color: "#191919" }}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/notice/gift-emoji.png" alt="" width={44} height={44} className="shrink-0" />
-          <span className="min-w-0">
-            <span className="block text-[17px] font-[900] tracking-[-0.03em]">카카오톡 채널 추가하고 3만원 할인 쿠폰 받기</span>
-            <span className="block text-[14px] font-semibold text-[#3a3200]">이번 견적을 계약할 때 바로 쓸 수 있습니다</span>
+          <span className="flex items-center gap-2 px-[18px] py-[11px] text-[14px] font-bold" style={{ background: "#191919", color: "#fff" }}>
+            <i className="inline-flex h-[22px] w-[22px] items-center justify-center rounded-full text-[10px] font-black not-italic" style={{ background: "#FEE500", color: "#191919" }}>Ch</i>
+            카카오톡 채널
+          </span>
+          <span className="flex flex-wrap items-center gap-[14px] p-[18px]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/images/bear-avatar.webp" alt="" width={56} height={56} className="h-14 w-14 shrink-0 rounded-full border border-[#eee]" />
+            <span>
+              <span className="block text-[17px] font-[800]" style={{ color: "#191919" }}>곰파트너 <BadgeCheck size={16} aria-hidden className="inline align-[-2px]" style={{ color: "#3c8cf0" }} /></span>
+              <span className="mt-[3px] block text-[13.5px]" style={{ color: "#666" }}>홈페이지 제작과 유지보수, 수정 한 건부터</span>
+            </span>
+            <span className="inline-flex w-full items-center justify-center gap-1.5 rounded-[10px] px-4 py-[11px] text-[15px] font-[800] sm:ml-auto sm:w-auto" style={{ background: "#FEE500", color: "#191919" }}>
+              <b className="rounded-[7px] px-[5px] py-1 text-[11px] font-black leading-none" style={{ background: "#191919", color: "#FEE500" }}>Ch+</b>
+              채널 추가
+            </span>
+          </span>
+          <span className="mx-[18px] mb-[18px] flex items-center gap-2.5 rounded-xl border-[1.5px] border-dashed border-[#d9d9d9] px-3.5 py-3" style={{ background: "#fafafa" }}>
+            <em className="rounded-md border border-[#c9d6ff] bg-white px-1.5 py-[3px] text-[12px] font-[800] not-italic text-[#3c64f0]">쿠폰</em>
+            <strong className="text-[15px] font-[800]" style={{ color: "#191919" }}>30,000원 할인</strong>
+            <small className="hidden text-[13px] text-[#888] sm:inline">친구추가 감사 쿠폰</small>
+            <span className="ml-auto text-[13px] font-bold text-[#3c64f0]">쿠폰받기</span>
           </span>
         </a>
-        </div>
       </div>
     );
   }

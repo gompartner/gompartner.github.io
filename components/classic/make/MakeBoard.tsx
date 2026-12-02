@@ -21,7 +21,7 @@ export function MakeBoard({ children }: { children?: ReactNode }) {
     <BoardShell no="01" en="BUILD" kw="홈페이지 제작" ice="무엇을" title=" 만들까요" lead="종류를 선택하면 제작 사례와 구성, 기간을 바로 확인할 수 있습니다. 금액은 상담 뒤 견적서로 드립니다.">
           {/* 12-02 진행 중 이벤트 둘. 끝나면 지운다 */}
           <div className="mt-8 grid gap-3 md:mt-10 lg:grid-cols-2">
-            <EventCallout img="/notice/onepage-free.png" title="원페이지 홈페이지 무료 제작 (1곳)" sub="후기 세 곳 작성 조건, 1월 31일까지" href="/notice/onepage-free-2026-12" />
+            <EventCallout img="/notice/onepage-free.png" title="원페이지 홈페이지 무료 제작 (1곳)" sub="후기 세 곳 작성 조건, 1월 31일까지" href="https://bizformplus.kakao.com?formId=BP-5144" />
             <EventCallout img="/notice/kakao-coupon-friend.png" title="채널 친구 3만원 할인 쿠폰" sub="제작이나 유지보수 계약 때 사용" href="/notice/kakao-friend-coupon-2026-12" />
           </div>
           <div className="mt-10 grid gap-6 md:mt-14 lg:grid-cols-[300px_1fr] lg:gap-10">

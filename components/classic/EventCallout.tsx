@@ -25,7 +25,7 @@ export function EventCallout({ title, sub, href, img, className = "" }: { title:
   return (
     <>
       <style>{CSS}</style>
-      <Link href={href} className={`gpe keep-light ${className}`}>
+      <Link href={href} className={`gpe keep-light ${className}`} {...(href.startsWith("http") ? { target: "_blank", rel: "noopener" } : {})}>
         <span className="gpe-img">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={img} alt="" width={84} height={84} loading="lazy" decoding="async" />
