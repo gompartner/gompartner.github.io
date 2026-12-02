@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { X } from "lucide-react";
+import { ArrowRight, X } from "lucide-react";
 
 // 12-02 머리글 위 이벤트 띠. 원페이지 무료 제작 1곳(채널 추가와 후기 세 곳 조건)을 알리고 이벤트 게시판으로 보낸다(사용자 "조건 달린 무료나 할인").
 // 참고: 아임웹, 카페24, 크몽 상단 띠(한 줄 문구, 강조 숫자, 받기 버튼, 닫기). 12-02 사용자 "띠 자체를 이벤트 컨셉에 맞춰서, 메인 색상 말고": 쿠폰 그림과 같은 카카오 노랑 바탕에 색종이 점, 검은 EVENT 꼬리표, 검은 버튼에 노란 화살표, 아래 검은 선. 다크 화면 색 바꿈을 받지 않게 keep-light.
@@ -92,7 +92,9 @@ export function PromoBar() {
         </span>
         <span className="gpb-cta shrink-0">
           이벤트 보기
-          <i aria-hidden>→</i>
+          <i aria-hidden>
+            <ArrowRight size={13} strokeWidth={3} />
+          </i>
         </span>
       </a>
       <button

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 
 // 12-02 제작, 유지보수 판 안의 이벤트 칸(사용자 "제작하고 여기에 넣어야지?").
 // 머리글 위 이벤트 띠(PromoBar)는 눈에 띄게 노랑으로 키웠고, 판 안 칸은 그 톤을 반복하지 않는다(사용자 "띠랑 같은 톤 말고, 텍스트만 있으니 느낌 다르다, 다른 느낌으로").
@@ -35,7 +36,7 @@ export function EventCallout({ title, sub, href, img, className = "" }: { title:
           <span className="gpe-s block">{sub}</span>
         </span>
         <span className="gpe-go" aria-hidden>
-          →
+          <ArrowRight size={18} strokeWidth={2.6} />
         </span>
       </Link>
     </>
