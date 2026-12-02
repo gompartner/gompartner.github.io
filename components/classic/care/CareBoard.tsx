@@ -3,6 +3,7 @@
 import { Fragment, useState, type ReactNode } from "react";
 import { ArrowUpRight, Check, FileText } from "lucide-react";
 import { BoardClose, BoardShell } from "@/components/classic/board/ui";
+import { EventCallout } from "@/components/classic/EventCallout";
 import { maintenanceServices, maintenanceSteps, replyTerm } from "@/data/classic/maintenance";
 
 // 11-26 유지보수 한 판. 방향 셋: (1) 서비스 6종 설명 문서를 어둡게 (2) 요금표 한 장 (3) 손님이 자기 상황을 고르면 답이 나오는 판.
@@ -48,6 +49,8 @@ export function CareBoard({ children }: { children?: ReactNode }) {
           </button>
         </form>
       </div>
+      {/* 12-02 진행 중 이벤트(첫 고객 3곳). 끝나면 지운다 */}
+      <EventCallout className="mt-5" img="/notice/kakao-coupon-fix.png" title="첫 고객 3곳은 첫 달 수정 3건까지 무료" sub="후기 세 곳 작성 조건, 1월 31일까지" href="/notice/first-three-2026-12" />
       <p className="mt-14 text-[15px] font-bold text-[#7aa7ff] md:mt-20">다른 상황별 작업과 금액</p>
       <div role="tablist" aria-label="상황" className="mt-4 grid gap-3 lg:grid-cols-3">
         {cases.map((x, i) => (
