@@ -39,7 +39,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdro
 .s1{width:72%;right:0;top:0;z-index:2}
 .s2{width:56%;left:0;top:150px;z-index:3}
 .s3{width:46%;right:6%;top:300px;z-index:4}
-.trust{display:flex;gap:40px;justify-content:center;flex-wrap:wrap;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:70px;padding:26px 0;color:#3a404b;font-size:15.5px}
+.trust{display:flex;gap:40px;justify-content:center;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-top:0;padding:26px 0;color:#3a404b;font-size:15.5px}
 .trust b{font-size:22px;margin-right:6px;color:var(--ink)}
 
 .sec{padding:110px 0 0}
@@ -80,6 +80,23 @@ header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdro
 .ask p{color:#a9afba;margin:0 0 24px;line-height:1.6}
 .ask .tel{font-size:28px;font-weight:800}.ask .mail{color:#a9afba;margin:4px 0 24px}
 .ask .btn{background:#fff;color:var(--ink);align-self:flex-start;margin-top:auto}
+.hero2{position:relative;height:88vh;min-height:620px;overflow:hidden;background:#0e1014;color:#fff}
+.mosaic{position:absolute;inset:-10% -6% -10% 28%;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;transform:rotate(-8deg);opacity:.9}
+.mosaic img{width:100%;aspect-ratio:1200/860;object-fit:cover;object-position:top;border-radius:10px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.hero2:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0e1014 0%,rgba(14,16,20,.92) 38%,rgba(14,16,20,.35) 70%,rgba(14,16,20,.15) 100%)}
+.h2in{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:center}
+.hero2 .tag{align-self:flex-start;font-size:14px;font-weight:700;color:#9db8ff;background:rgba(47,107,255,.18);border-radius:999px;padding:7px 14px;margin-bottom:22px}
+.hero2 h1{font-size:58px;line-height:1.2;letter-spacing:-2px;margin:0 0 18px;font-weight:800;max-width:720px}
+.hero2 p{font-size:19px;color:#c3c8d2;margin:0 0 32px}
+.hero2 .cta{display:flex;gap:10px}
+.btn.w{background:#fff;color:#111318}.btn.ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4)}
+.faq{max-width:860px}
+.faq details{border-bottom:1px solid var(--line);padding:20px 0}
+.faq summary{font-size:18px;font-weight:700;cursor:pointer;list-style:none;display:flex;justify-content:space-between}
+.faq summary:after{content:"+";color:var(--sub);font-weight:400}
+.faq details[open] summary:after{content:"-"}
+.faq p{color:var(--sub);font-size:16px;line-height:1.7;margin:12px 0 0}
+@media (max-width:960px){.hero2{height:auto;min-height:0;padding:70px 0 80px}.mosaic{inset:-20% -40% -20% 10%;opacity:.45}.hero2:after{background:linear-gradient(180deg,rgba(14,16,20,.7),rgba(14,16,20,.92))}.hero2 h1{font-size:32px;letter-spacing:-1px}.hero2 p{font-size:16px}.hero2 .cta{flex-direction:column}.hero2 .cta .btn{width:100%}}
 footer{border-top:1px solid var(--line);margin-top:80px;padding:30px 0 50px;color:#8a909c;font-size:13.5px}
 
 @media (max-width:960px){
@@ -103,17 +120,17 @@ footer{border-top:1px solid var(--line);margin-top:80px;padding:30px 0 50px;colo
   <a target="_top" class="btn sm" href="https://gompartner.co.kr/contact?utm_source=company&amp;utm_medium=page">상담 신청</a>
 </div></header>
 
-<section class="wrap hero">
-  <div>
-    <span class="tag">홈페이지 제작과 유지보수</span>
-    <h1>홈페이지를 만들고,<br>오픈 뒤에도 맡아서<br>관리합니다.</h1>
-    <p>회사와 병원 등 업종별 홈페이지를 만듭니다. 다른 업체가 만든 홈페이지도 이어받아 관리합니다.</p>
-    <div class="cta"><a target="_top" class="btn" href="https://gompartner.co.kr/contact?utm_source=company&amp;utm_medium=page">상담 신청</a><a target="_top" class="btn line" href="#make">제작 사례 보기</a></div>
+<section class="hero2">
+  <div class="mosaic" aria-hidden="true">
+    <img src="/company/img/company.jpg" alt=""><img src="/company/img/korean-restaurant.jpg" alt=""><img src="/company/img/dental-homepage-2027-stage.jpg" alt="">
+    <img src="/company/img/online-store.jpg" alt=""><img src="/company/img/law-firm.jpg" alt=""><img src="/company/img/pension.jpg" alt="">
+    <img src="/company/img/academy.jpg" alt=""><img src="/company/img/hair-salon.jpg" alt=""><img src="/company/img/real-estate.jpg" alt="">
   </div>
-  <div class="collage">
-    <div class="shot s1"><div class="bar"><i></i><i></i><i></i></div><img src="/company/img/company.jpg" alt="회사 소개 홈페이지"></div>
-    <div class="shot s2"><div class="bar"><i></i><i></i><i></i></div><img src="/company/img/korean-restaurant.jpg" alt="식당 홈페이지"></div>
-    <div class="shot s3"><div class="bar"><i></i><i></i><i></i></div><img src="/company/img/online-store.jpg" alt="쇼핑몰"></div>
+  <div class="wrap h2in">
+    <span class="tag">홈페이지 제작과 유지보수</span>
+    <h1>홈페이지를 만들고,<br>오픈 뒤에도 맡아서 관리합니다.</h1>
+    <p>다른 업체가 만든 홈페이지도 이어받아 관리합니다.</p>
+    <div class="cta"><a target="_top" class="btn w" href="https://gompartner.co.kr/contact?utm_source=company&amp;utm_medium=page">상담 신청</a><a class="btn ghost" href="#make">제작 사례 보기</a></div>
   </div>
 </section>
 <div class="wrap"><div class="trust"><span><b>17년</b>웹 구축과 운영 경력</span><span><b>24시간</b>안에 회신</span><span><b>무료</b>인수 점검</span><span><b>1개월</b>오픈 후 무상 수정</span></div></div>
@@ -153,6 +170,16 @@ footer{border-top:1px solid var(--line);margin-top:80px;padding:30px 0 50px;colo
   </div>
 </section>
 
+<section class="wrap sec" id="faq">
+  <div class="sh"><div><small>FAQ</small><h2>자주 묻는 질문</h2></div></div>
+  <div class="faq">
+    <details><summary>제작 기간은 얼마나 걸리나요?</summary><p>소개 홈페이지는 보통 2주 안팎, 문의와 예약 기능이 있으면 3~4주입니다. 자료가 준비된 정도에 따라 달라지며, 시작 전에 일정을 정해 드립니다.</p></details>
+    <details><summary>비용은 어떻게 정해지나요?</summary><p>페이지 수와 필요한 기능을 확인한 뒤 견적서로 드립니다. 정한 금액에서 작업 중에 늘리지 않습니다.</p></details>
+    <details><summary>다른 업체가 만든 홈페이지도 맡길 수 있나요?</summary><p>네. 아임웹과 워드프레스 등으로 만든 사이트를 이어받습니다. 맡기 전에 계정과 서버 상태를 무료로 점검해 드립니다.</p></details>
+    <details><summary>도메인과 관리자 계정은 누구 명의인가요?</summary><p>모두 고객 명의로 드립니다. 나중에 다른 곳에 맡기셔도 홈페이지는 그대로 쓰실 수 있습니다.</p></details>
+    <details><summary>오픈 뒤 수정은 어떻게 하나요?</summary><p>오픈 후 1개월 동안 생기는 오류는 무상으로 고칩니다. 이후 수정은 금액을 먼저 알려 드리고 건별로 맡거나, 월 관리로 맡기실 수 있습니다.</p></details>
+  </div>
+</section>
 <section class="wrap end" id="about">
   <dl class="info">
     <div class="row"><dt>회사명</dt><dd>곰파트너</dd></div>
