@@ -32,3 +32,13 @@
   ! X-Frame-Options
   ! Content-Security-Policy
   Content-Security-Policy: frame-ancestors 'self' https://imweb.me https://*.imweb.me; base-uri 'self'; object-src 'none'; upgrade-insecure-requests
+
+# 12-02 회사 소개(/company)를 아임웹 포트폴리오 액자로 불러온다
+/company
+  ! X-Frame-Options
+  ! Content-Security-Policy
+  Content-Security-Policy: frame-ancestors 'self' https://imweb.me https://*.imweb.me; base-uri 'self'; object-src 'none'; upgrade-insecure-requests
+/company/
+  ! X-Frame-Options
+  ! Content-Security-Policy
+  Content-Security-Policy: frame-ancestors 'self' https://imweb.me https://*.imweb.me; base-uri 'self'; object-src 'none'; upgrade-insecure-requests
