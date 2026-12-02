@@ -57,9 +57,9 @@ export function ContactForm({ compact = false }: { compact?: boolean } = {}) {
   const [currentSite, setCurrentSite] = useState(site);
   // 무료 이어받기 띠에서 오면 promo=takeover(11-07), 원페이지 무료 제작 띠에서 오면 promo=onepage(11-23, site 칸에 업종)
   const promoLabel = promo === "php" ? "PHP 무료 점검 요청" : promo === "takeover" ? "인수 점검 무료 신청" : promo === "onepage" ? "원페이지 무료 제작 신청" : "홈페이지 사전 검토 신청";
-  // 11-08 카카오톡 채널 쿠폰(첫 달 유지보수 50%)의 "쿠폰번호 등록하기"는 ?promo=kakao&serial=12자리 번호 로 넘어온다
+  // 카카오톡 채널 쿠폰의 "쿠폰번호 등록하기"는 ?promo=kakao&serial=12자리 번호 로 넘어온다(11-08 첫 달 50%는 11-26 종료, 12-02부터 첫 고객 세 곳 쿠폰)
   const serial = (params.get("serial") ?? "").replace(/\D/g, "").slice(0, 20);
-  const couponLine = promo === "kakao" ? `카카오톡 채널 쿠폰(첫 달 유지보수 50% 할인)${serial ? ` 번호 ${serial}` : ""}\n홈페이지 주소: ` : "";
+  const couponLine = promo === "kakao" ? `카카오톡 채널 쿠폰(첫 고객 세 곳, 인수 점검과 첫 달 수정 3건 무료)${serial ? ` 번호 ${serial}` : ""}\n홈페이지 주소: ` : "";
   const [message, setMessage] = useState(couponLine || (site || promo === "php" || promo === "takeover" || promo === "onepage" ? `${promoLabel}: ${site}` : msg));
   const [agree, setAgree] = useState(false);
   // 11-22 마케팅 정보 수신 선택 동의. 동의하지 않아도 신청은 된다.

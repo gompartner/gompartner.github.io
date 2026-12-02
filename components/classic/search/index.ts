@@ -5,13 +5,14 @@ import { threeFaq, threeForWhom, threeMeta, threeScope } from "@/data/classic/th
 import { faq } from "@/data/classic/faq";
 import { maintenanceFaq, maintenanceServices } from "@/data/classic/maintenance";
 import { insights } from "@/data/classic/insights";
+import { notices } from "@/data/classic/notices";
 import { makeExtras } from "@/data/classic/makeExtra";
 import { termGroups } from "@/data/classic/glossary";
 import { designDocs, shortTitle, takeover, techDocs, termHref } from "@/data/classic/archive";
 import { datasets } from "@/data/classic/trendData";
 
 // 통합검색 색인. 서버에서 만들어 검색 페이지(클라이언트)에 넘긴다(11-01).
-export type SearchKind = "바로가기" | "서비스" | "작업 사례" | "위키" | "운영 노트" | "네이버 블로그" | "티스토리" | "유튜브" | "무료 도구" | "용어" | "자주 묻는 질문";
+export type SearchKind = "바로가기" | "서비스" | "작업 사례" | "위키" | "운영 노트" | "네이버 블로그" | "티스토리" | "유튜브" | "무료 도구" | "용어" | "자주 묻는 질문" | "공지사항";
 export interface SearchItem {
   kind: SearchKind;
   title: string;
@@ -62,6 +63,7 @@ export function buildSearchIndex(): SearchItem[] {
     ...faq.map((f) => ({ kind: "자주 묻는 질문" as const, title: f.q, desc: f.a, href: f.tag === "care" ? "/maintenance" : "/make", hay: "" })),
     ...maintenanceServices.flatMap((s) => (maintenanceFaq[s.id] ?? []).map((f) => ({ kind: "자주 묻는 질문" as const, title: f.q, desc: f.a, href: "/maintenance", hay: s.h1 }))),
   ];
+  const news: SearchItem[] = notices.map((n) => ({ kind: "공지사항", title: n.title, desc: n.summary, href: `/notice/${n.id}`, hay: n.sections.flatMap((x) => [x.h, ...(x.p ?? []), ...(x.list ?? [])]).join(" ") }));
   const posts: SearchItem[] = insights.map((n) => ({
     kind: "운영 노트",
     sub: n.series,
@@ -88,6 +90,7 @@ export function buildSearchIndex(): SearchItem[] {
     { kind: "바로가기", title: "작업 사례", desc: "곰파트너가 직접 개발해 운영하는 홈페이지와 업무 시스템, 3D 견적 화면", href: "/works", hay: "Works 포트폴리오 사례 실적 만든 화면 카탈로그" },
     { kind: "바로가기", title: "위키", desc: "기획, 디자인, 개발, 인프라, 보안, 검색, 운영과 유지보수 문서", href: "/knowledge", hay: "Wiki 문서 자료 용어 지식" },
     { kind: "바로가기", title: "회사소개", desc: "곰파트너가 하는 일과 일하는 방식", href: "/story", hay: "About 소개 곰파트너 회사" },
+    { kind: "바로가기", title: "공지사항과 이벤트", desc: "서비스 안내와 진행 중인 쿠폰, 이벤트", href: "/notice", hay: "공지 안내 소식 알림 이벤트 쿠폰 혜택 무료" },
     { kind: "바로가기", title: "문의", desc: "무료 견적 신청서와 전화, 이메일 연락처", href: "/contact", hay: "Contact 상담 신청 견적 연락처 전화 이메일 문의하기" },
     { kind: "바로가기", title: "개인정보처리방침", desc: "상담에서 처리하는 개인정보의 항목, 목적, 보유 기간", href: "/privacy", hay: "개인정보 처리방침 약관 보호" },
     { kind: "바로가기", title: "사이트 지킴이", desc: "운영 중인 서비스. 웹사이트가 멈추거나 인증서가 끝나기 전에 알려 줍니다", href: "https://jikimi.gompartner.co.kr/", hay: "Run 운영 서비스 모니터링 점검 지킴이 알림" },
@@ -96,7 +99,7 @@ export function buildSearchIndex(): SearchItem[] {
   ];
   const byHref = (h: string) => (h.startsWith("/make") ? "제작" : h.startsWith("/maintenance") ? "유지보수" : h.startsWith("/3d") ? "3D 웹" : "일반");
   for (const i of [...services, ...faqs]) i.sub = byHref(i.href);
-  return [...pages, ...services, ...catalogs, ...archive, ...kiosk3d, ...posts, ...terms, ...faqs];
+  return [...pages, ...services, ...catalogs, ...archive, ...kiosk3d, ...posts, ...terms, ...faqs, ...news];
 }
 
 /** 카탈로그 검색용(카탈로그 목록 페이지) */
