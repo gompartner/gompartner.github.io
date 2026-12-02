@@ -172,6 +172,22 @@ export function ContactForm({ compact = false }: { compact?: boolean } = {}) {
           <MessageCircle size={18} aria-hidden />
           채팅으로 이어서 문의
         </button>
+        {/* 12-02 접수한 사람을 카카오 채널 친구로(사용자 "친구 모객"). 친구추가 감사 쿠폰은 친구가 아니면 채널 추가가 먼저 뜬다 */}
+        <a
+          href="https://pf.kakao.com/_JxntWX/coupons"
+          target="_blank"
+          rel="noopener"
+          data-gtm-cta="contact_done_kakao_coupon"
+          className="keep-light mt-6 flex items-center gap-4 rounded-2xl px-5 py-4 text-[#15171c] transition-transform hover:-translate-y-0.5"
+          style={{ background: "#FEE500" }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/notice/gift-emoji.png" alt="" width={44} height={44} className="shrink-0" />
+          <span className="min-w-0">
+            <span className="block text-[17px] font-[900] tracking-[-0.03em]">카카오톡 채널 추가하고 3만원 할인 쿠폰 받기</span>
+            <span className="block text-[14px] font-semibold text-[#3a3200]">이번 견적을 계약할 때 바로 쓸 수 있습니다</span>
+          </span>
+        </a>
         </div>
       </div>
     );
