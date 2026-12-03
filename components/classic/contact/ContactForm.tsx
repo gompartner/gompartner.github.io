@@ -105,7 +105,9 @@ export function ContactForm({ compact = false }: { compact?: boolean } = {}) {
       return;
     }
     setKakao({ kind: "loading" });
-    fetch(`${KAKAO_API}/token`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ code }) })
+    // 메인 첫 화면 신청서로 돌아왔으면 신청서가 보이게 내려 준다
+    if (compact) document.getElementById("cc-name")?.scrollIntoView({ block: "center" });
+    fetch(`${KAKAO_API}/token`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ code, path: compact ? "/" : "/contact" }) })
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
       .then((d: { name?: string; email?: string; channel?: boolean }) => {
         if (d.name) setName((n) => n || d.name || "");
@@ -123,7 +125,7 @@ export function ContactForm({ compact = false }: { compact?: boolean } = {}) {
       sessionStorage.setItem("kakao_state", state);
       sessionStorage.setItem("kakao_form", JSON.stringify({ name, phone, email, currentSite, message, search: window.location.search }));
     } catch {}
-    const q = new URLSearchParams({ client_id: KAKAO_REST_KEY, redirect_uri: `${window.location.origin}/contact`, response_type: "code", state });
+    const q = new URLSearchParams({ client_id: KAKAO_REST_KEY, redirect_uri: `${window.location.origin}${compact ? "/" : "/contact"}`, response_type: "code", state });
     window.location.href = `https://kauth.kakao.com/oauth/authorize?${q}`;
   };
 
@@ -271,20 +273,18 @@ export function ContactForm({ compact = false }: { compact?: boolean } = {}) {
           <p className="rounded-md border border-[#d63d4a] bg-white px-4 py-3 text-[16px] font-bold text-[#d63d4a]">입력 내용 {Object.keys(errors).length}곳을 확인해 주세요.</p>
         )}
       </div>
-      {!compact && (
-        <div className="rounded-md border border-[#e6e9ee] bg-[#f6f7f9] px-4 py-4">
-          <button type="button" onClick={kakaoStart} disabled={kakao.kind === "loading"} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-md px-5 text-[16px] font-bold disabled:opacity-60 sm:w-auto" style={{ background: "#FEE500", color: "#191919" }}>
-            <MessageCircle size={18} aria-hidden fill="#191919" />
-            카카오로 간편 입력
-          </button>
-          <p className="mt-2 text-[15px] leading-[1.6] text-[#5b6370]">이름과 이메일을 카카오에서 가져옵니다. 휴대폰 번호는 직접 적어 주세요.</p>
-          <div role="status">
-            {kakao.kind === "loading" && <p className="mt-2 text-[15px] font-bold text-[#3d4450]">카카오 정보를 가져오는 중입니다.</p>}
-            {kakao.kind === "done" && <p className="mt-2 text-[15px] font-bold text-[#15803d]">카카오에서 이름과 이메일을 가져왔습니다. 이름이 별명이면 고쳐 주세요.</p>}
-            {kakao.kind === "fail" && <p className={err}>카카오 정보를 가져오지 못했습니다. 직접 입력해 주세요.</p>}
-          </div>
+      <div className="rounded-md border border-[#e6e9ee] bg-[#f6f7f9] px-4 py-4">
+        <button type="button" onClick={kakaoStart} disabled={kakao.kind === "loading"} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-md px-5 text-[16px] font-bold disabled:opacity-60 sm:w-auto" style={{ background: "#FEE500", color: "#191919" }}>
+          <MessageCircle size={18} aria-hidden fill="#191919" />
+          카카오로 간편 입력
+        </button>
+        <p className="mt-2 text-[15px] leading-[1.6] text-[#5b6370]">이름과 이메일을 카카오에서 가져옵니다. 휴대폰 번호는 직접 적어 주세요.</p>
+        <div role="status">
+          {kakao.kind === "loading" && <p className="mt-2 text-[15px] font-bold text-[#3d4450]">카카오 정보를 가져오는 중입니다.</p>}
+          {kakao.kind === "done" && <p className="mt-2 text-[15px] font-bold text-[#15803d]">카카오에서 이름과 이메일을 가져왔습니다. 이름이 별명이면 고쳐 주세요.</p>}
+          {kakao.kind === "fail" && <p className={err}>카카오 정보를 가져오지 못했습니다. 직접 입력해 주세요.</p>}
         </div>
-      )}
+      </div>
       <div className="grid gap-7 md:grid-cols-2 md:gap-6">
         <div className="min-w-0">
           <label htmlFor="cc-name" className={label}>
@@ -375,15 +375,15 @@ export function ContactForm({ compact = false }: { compact?: boolean } = {}) {
 
         <>
         <div className="mt-6 flex items-start gap-3">
-          <input id="cc-marketing" type="checkbox" checked={marketing} onChange={(e) => { setMarketing(e.target.checked); if (compact && !e.target.checked) setEmail(""); }} className="mt-1 h-5 w-5 shrink-0 accent-[#256ef4]" />
+          <input id="cc-marketing" type="checkbox" checked={marketing} onChange={(e) => { setMarketing(e.target.checked); if (compact && !e.target.checked && kakao.kind !== "done") setEmail(""); }} className="mt-1 h-5 w-5 shrink-0 accent-[#256ef4]" />
           <label htmlFor="cc-marketing" className="text-[16px] font-bold leading-[1.6]">
             마케팅 정보 수신에 동의합니다. <span className={opt}>(선택)</span>
           </label>
         </div>
-        {compact && marketing && (
+        {compact && (marketing || kakao.kind === "done") && (
           <div className="mt-4">
             <label htmlFor="cc-email" className={label}>
-              안내 받을 이메일
+              {marketing ? "안내 받을 이메일" : "이메일"}
             </label>
             <input id="cc-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" placeholder="name@example.com" className={field} aria-invalid={!!errors.email} aria-describedby={errors.email ? "cc-email-err" : undefined} />
             {errors.email && <p id="cc-email-err" className={err}>{errors.email}</p>}
