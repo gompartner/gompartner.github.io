@@ -268,22 +268,17 @@ export function ContactForm({ compact = false }: { compact?: boolean } = {}) {
 
   return (
     <form onSubmit={submit} noValidate className="space-y-7 border-t-2 border-[#15171c] pt-8">
-      <div role="alert">
+      <div role="alert" className="empty:hidden">
         {Object.keys(errors).length > 0 && (
           <p className="rounded-md border border-[#d63d4a] bg-white px-4 py-3 text-[16px] font-bold text-[#d63d4a]">입력 내용 {Object.keys(errors).length}곳을 확인해 주세요.</p>
         )}
       </div>
-      <div className="rounded-md border border-[#e6e9ee] bg-[#f6f7f9] px-4 py-4">
-        <button type="button" onClick={kakaoStart} disabled={kakao.kind === "loading"} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-md px-5 text-[16px] font-bold disabled:opacity-60 sm:w-auto" style={{ background: "#FEE500", color: "#191919" }}>
+      <div>
+        <button type="button" onClick={kakaoStart} disabled={kakao.kind === "loading"} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-md px-5 text-[16px] font-bold disabled:opacity-60" style={{ background: "#FEE500", color: "#191919" }}>
           <MessageCircle size={18} aria-hidden fill="#191919" />
-          카카오로 간편 입력
+          {kakao.kind === "loading" ? "카카오 정보를 가져오는 중" : "카카오로 간편 입력"}
         </button>
-        <p className="mt-2 text-[15px] leading-[1.6] text-[#5b6370]">이름과 이메일을 카카오에서 가져옵니다. 휴대폰 번호는 직접 적어 주세요.</p>
-        <div role="status">
-          {kakao.kind === "loading" && <p className="mt-2 text-[15px] font-bold text-[#3d4450]">카카오 정보를 가져오는 중입니다.</p>}
-          {kakao.kind === "done" && <p className="mt-2 text-[15px] font-bold text-[#15803d]">카카오에서 이름과 이메일을 가져왔습니다. 이름이 별명이면 고쳐 주세요.</p>}
-          {kakao.kind === "fail" && <p className={err}>카카오 정보를 가져오지 못했습니다. 직접 입력해 주세요.</p>}
-        </div>
+        <div role="status">{kakao.kind === "fail" && <p className={err}>카카오 정보를 가져오지 못했습니다. 직접 입력해 주세요.</p>}</div>
       </div>
       <div className="grid gap-7 md:grid-cols-2 md:gap-6">
         <div className="min-w-0">
