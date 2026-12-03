@@ -279,6 +279,8 @@ export function ContactForm({ compact = false }: { compact?: boolean } = {}) {
           {kakao.kind === "loading" ? "카카오 정보를 가져오는 중" : "카카오로 간편 입력"}
         </button>
         <div role="status">{kakao.kind === "fail" && <p className={err}>카카오 정보를 가져오지 못했습니다. 직접 입력해 주세요.</p>}</div>
+        {/* 12-04 대표 "채널 친구 모으기 다 함께": 글로 쓰기 어려우면 카톡 채널 채팅으로 바로(채널 추가가 함께 뜬다) */}
+        <a href="https://pf.kakao.com/_JxntWX/chat" target="_blank" rel="noopener" data-gtm-cta="contact_kakao_chat" className="mt-3 inline-flex items-center gap-1.5 text-[15px] font-bold text-[#15171c] underline underline-offset-4">카톡 채팅으로 문의</a>
       </div>
       <div className="grid gap-7 md:grid-cols-2 md:gap-6">
         <div className="min-w-0">

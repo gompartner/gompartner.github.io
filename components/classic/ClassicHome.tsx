@@ -41,7 +41,7 @@ const services: { no: string; name: string; body: string; price: string; href: s
   { no: "01", name: "웹사이트 제작", body: "미완성 사이트도 급하면 당일 오픈합니다", price: "규모 확인 후 견적", href: "/make", tone: "blue", span: "md:col-span-4" },
   { no: "02", name: "업무 시스템 개발", body: "개선 사항을 도출해 단계적으로 오픈합니다", price: "요구사항 확인 후 견적", href: "/make", tone: "white", span: "md:col-span-2" },
   { no: "03", name: "앱 개발", body: "기술 검토 후 사내용부터 스토어 앱까지 개발합니다", price: "기술 검토 후 견적", href: "/make", tone: "yellow", span: "md:col-span-2" },
-  { no: "04", name: "유지보수와 고도화", body: "매월 분석해 개선점을 찾고 함께 고도화합니다", price: "인수 점검 무료", href: "/maintenance", tone: "line", span: "md:col-span-4" },
+  { no: "04", name: "유지보수와 고도화", body: "매월 분석해 개선점을 찾고 함께 고도화합니다", price: "건별 견적", href: "/maintenance", tone: "line", span: "md:col-span-4" },
 ];
 const tones: Record<Tone, { box: string; sub: string; no: string; arrow: string }> = {
   blue: { box: "bg-[#256ef4] text-white hover:bg-[#1f63e6]", sub: "text-white", no: "text-white", arrow: "bg-white text-[#256ef4]" },
@@ -93,7 +93,7 @@ export function ClassicHome() {
         <HeroBuild />
         <Assemble>
           <Services />
-          <Products />
+          <Made />
           <Why />
           <Process />
           <Apply />
@@ -190,6 +190,52 @@ function Services() {
   );
 }
 
+// 12-03 대표 "메인에 제작을 보여야 하면 랜딩하고 수묵, 회사소개": 만든 홈페이지 세 개를 실제 화면으로
+const made = [
+  { name: "회사 소개 홈페이지", kind: "기업 홈페이지", href: "/company/", img: "/images/works/company-pc.jpg", alt: "회사 소개 홈페이지 첫 화면" },
+  { name: "랜딩페이지", kind: "랜딩페이지", href: "/trend", img: "/images/works/landing-pc.jpg", alt: "Build, Run, Care 랜딩페이지 첫 화면" },
+  { name: "수묵화 홈페이지", kind: "매장 홈페이지", href: "/k-sumuk/", img: "/images/works/sumuk2-pc.jpg", alt: "현판에 붓으로 상호가 써지는 수묵화 홈페이지 첫 화면", wide: true },
+];
+function Tiles({ img, alt, wide }: { img: string; alt: string; wide: boolean }) {
+  const cols = wide ? 4 : 3, rows = 3;
+  return (
+    <div role="img" aria-label={alt} className={`grid w-full overflow-hidden ${wide ? "aspect-[16/10] md:aspect-[21/9]" : "aspect-[16/10]"}`} style={{ gridTemplateColumns: `repeat(${cols}, 1fr)`, gridTemplateRows: `repeat(${rows}, 1fr)`, containerType: "size" }}>
+      {Array.from({ length: cols * rows }, (_, i) => {
+        const c = i % cols, r = Math.floor(i / cols);
+        // 조각마다 같은 그림을 배경으로 깔고 자기 자리만 보이게 한다. 판 폭(cqw) 기준이라 그림 비율을 지키고 위쪽 기준으로 자른다.
+        // 조각 안에 다른 요소가 없어야 Assemble이 조각 하나를 부품 하나로 집는다
+        return <span key={i} className="block" style={{ width: "calc(100% + 1px)", height: "calc(100% + 1px)", backgroundImage: `url(${img})`, backgroundRepeat: "no-repeat", backgroundSize: "100cqw auto", backgroundPosition: `calc(${-c} * 100cqw / ${cols}) calc(${-r} * 100cqh / ${rows})` }} />;
+      })}
+    </div>
+  );
+}
+
+function Made() {
+  return (
+    <section id="made" aria-labelledby="c-made" className={`${wrap} scroll-mt-20 pb-20 md:pb-32`}>
+      <Head no="02" en="WORKS" title="제작 사례" id="c-made" />
+      <ul className="mt-10 grid gap-4 md:mt-14 md:grid-cols-2" role="list">
+        {made.map((w) => (
+          <li key={w.href} data-part className={w.wide ? "md:col-span-2" : ""}>
+            <a href={w.href} target="_blank" rel="noopener" className="group block overflow-hidden rounded-[24px] border border-white/10 bg-[#121722]">
+              {/* 12-03 대표 "여러 블록이 쪼개진 상태에서 합치게": 그림을 블록으로 나눠 두면 Assemble이 블록마다 날아와 맞물리게 한다(움직임 줄이기면 처음부터 한 장) */}
+              <Tiles img={w.img} alt={w.alt} wide={!!w.wide} />
+              <span className="flex items-center justify-between gap-3 p-5 md:p-6">
+                <span>
+                  <span className="block text-[14px] font-bold text-[#7aa7ff]">{w.kind}</span>
+                  <span className="mt-1 block text-[20px] font-[800] tracking-[-0.03em] md:text-[22px]">{w.name}</span>
+                </span>
+                <ArrowUpRight size={20} aria-hidden className="shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <NavLink href="/works" className="mt-6 inline-flex items-center gap-1.5 text-[16px] font-bold text-[#c9ced6] hover:text-white">작업 사례 전체 <ArrowUpRight size={17} aria-hidden /></NavLink>
+    </section>
+  );
+}
+
 function Why() {
   return (
     <section id="care" aria-labelledby="c-why" className="scroll-mt-20 border-y border-white/10 bg-[#0f131b]">
@@ -217,6 +263,8 @@ function Why() {
   );
 }
 
+// 12-03 대표 "메인에 자체 서비스 뭔데": 지킴이, 거래장부 칸은 메인에서 내림(작업 사례에는 남음)
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 function Products() {
   return (
     <section id="products" aria-labelledby="c-products" className={`${wrap} scroll-mt-20 py-20 md:py-32`}>
@@ -300,7 +348,7 @@ function Apply() {
     <section id="apply" aria-labelledby="c-apply" className="scroll-mt-20 border-t border-white/10 bg-[#0f131b]">
       <div className={`${wrap} grid gap-10 py-20 md:py-32 lg:grid-cols-[1fr_560px] lg:gap-16`}>
         <div>
-          <Head no="05" en="CONTACT" title="무료 견적 받기" id="c-apply" />
+          <Head no="05" en="CONTACT" title="견적 문의" id="c-apply" />
           <p data-part="text" className="mt-6 max-w-[480px] break-keep text-[17px] leading-[1.7] text-[#aab2bf]">
             원하시는 것을 한 줄만 남겨 주세요. 범위와 금액, 일정을 정리해 회신합니다.
           </p>

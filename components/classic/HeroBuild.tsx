@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { TownWindow } from "@/components/classic/TownWindow";
+import { SeasonWindow, SeasonSnow } from "@/components/classic/SeasonWindow";
 import { BuildGate } from "@/components/classic/BuildGate";
 import { cssMin } from "@/lib/cssMin";
 
@@ -90,13 +90,6 @@ const at = (d: number): V => ({ "--d": `${d.toFixed(3)}s` });
 const lines = ["Build,", "Run, Care."];
 const ko = "만들고, 운영하고, 관리해 드립니다.";
 const sub = "홈페이지부터 앱까지 만들고 오픈 뒤 유지보수도 맡아 드립니다.";
-// 창틀에 붙는 서비스 이름표. 휘어 날아오는 출발점(x, y)과 기울기
-const chips = [
-  { name: "홈페이지", pos: "right-[26%] -top-4", x: "140px", y: "-180px", r: "30deg" },
-  { name: "앱", pos: "right-[8%] -top-4", x: "260px", y: "-90px", r: "-40deg" },
-  { name: "업무 시스템", pos: "left-[6%] -bottom-4", x: "-240px", y: "120px", r: "-28deg" },
-  { name: "유지보수", pos: "left-[36%] -bottom-4", x: "-60px", y: "220px", r: "36deg" },
-];
 
 // 큰 글자를 나누는 면(비스듬한 조각 다섯 장). 위쪽 x와 아래쪽 x(위쪽보다 18 왼쪽)로 자른다. 빛줄기도 이 경계를 따라 그어진다
 const CUT = [22, 41, 63, 82];
@@ -114,6 +107,7 @@ export function HeroBuild() {
       {/* overflow-clip: hidden이면 날아오는 부품 때문에 구역 안쪽이 스크롤되어 화면이 잠깐 밀린다 */}
       <section aria-labelledby="c-hero" className="relative isolate overflow-clip bg-[#0b0d12] text-white">
         <style>{cssMin(css)}</style>
+        <SeasonSnow />
         {/* 바탕: 모눈과 큰 원호 */}
         <div aria-hidden className="gp-fade absolute inset-0 -z-10 bg-[linear-gradient(rgba(122,167,255,.06)_1px,transparent_1px),linear-gradient(90deg,rgba(122,167,255,.06)_1px,transparent_1px)] bg-[size:48px_48px]" style={at(0)} />
         <svg aria-hidden viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 -z-10 h-full w-full" fill="none" strokeLinecap="round">
@@ -129,7 +123,7 @@ export function HeroBuild() {
           <div className="contents lg:block">
             <p className="gp-pill order-1 inline-flex items-center gap-2 justify-self-start rounded-full border border-white/20 bg-white/[0.04] px-4 py-1.5 text-[14px] font-bold text-[#c9ced6] md:text-[15px]" style={at(0.2)}>
               <i aria-hidden className="h-2 w-2 rounded-full bg-[#7aa7ff]" />
-              홈페이지, 업무 시스템, 앱 개발
+              기업, 매장 홈페이지 제작
             </p>
             {/* 영어 큰 글자: 빛줄기가 그어지고 그 사이 면이 차오르며 글자가 된다. 읽는 제목(h1)은 그 아래 한국어 한 줄 */}
             <div aria-hidden className="relative order-2 mt-7 w-fit text-[52px] font-[800] leading-[1.02] tracking-[-0.055em] min-[380px]:text-[58px] md:text-[92px] xl:text-[104px]">
@@ -176,28 +170,9 @@ export function HeroBuild() {
             </p>
           </div>
 
-          {/* 오른쪽 창: 둥근 창틀이 두 모서리에서 자라 만나고, 안에서 3D 마을이 조립된다 */}
-          <div data-win className="relative order-4 mt-9 lg:order-none lg:mt-0">
-            <span aria-hidden className="gp-frame pointer-events-none absolute -inset-px z-20 rounded-[22px]" style={at(0.05)} />
-            <div className="gp-body relative overflow-hidden rounded-[22px] bg-[#10141d]" style={at(0.1)}>
-              <div aria-hidden className="flex h-11 items-center gap-2 border-b border-white/10 px-4">
-                {["#ff5f57", "#febc2e", "#28c840"].map((c, i) => (
-                  <i key={c} className="gp-pop h-3 w-3 rounded-full" style={{ background: c, ...at(0.3 + i * 0.06), "--r": "0deg" } as V} />
-                ))}
-                <span className="gp-pill ml-3 flex h-6 flex-1 items-center rounded-full bg-white/[0.08] px-3 text-[12px] tracking-[0.02em] text-[#8a94a6]" style={at(0.45)}>
-                  gompartner.co.kr
-                </span>
-              </div>
-              <TownWindow />
-              <span aria-hidden className="gp-scan pointer-events-none absolute inset-y-0 left-0 z-10 w-1/2 bg-[linear-gradient(100deg,transparent,rgba(160,195,255,.28),transparent)]" style={at(1.35)} />
-            </div>
-            <ul aria-label="만드는 것" className="pointer-events-none absolute inset-0 z-30" role="list">
-              {chips.map((c, i) => (
-                <li key={c.name} className={`gp-chip absolute ${c.pos} rounded-full border border-[#7aa7ff]/60 bg-[#0b0d12] px-3.5 py-1.5 text-[13px] font-bold text-white shadow-[0_4px_14px_rgba(0,0,0,.4)] md:text-[14px]`} style={{ ...at(0.85 + i * 0.07), "--x": c.x, "--y": c.y, "--r": c.r } as V}>
-                  {c.name}
-                </li>
-              ))}
-            </ul>
+          {/* 12-04 대표 "저 영역을 틀에 묶지 말고": 시즌에는 브라우저 창틀과 서비스 이름표 없이 그림이 바탕에 그대로 떠 있게(SeasonWindow) */}
+          <div className="gp-fade relative order-4 mt-6 -z-[5] max-lg:-mt-56 lg:order-none lg:-my-16" style={at(0.3)}>
+            <SeasonWindow />
           </div>
         </div>
       </section>

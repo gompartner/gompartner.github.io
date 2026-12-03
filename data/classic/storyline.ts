@@ -8,7 +8,7 @@ export const storyLead = "요청은 하나도 빼지 않고 정해진 수정 횟
 
 // 하는 일. 메인 첫 문장(Build, Run, Care)과 같은 순서
 export const works = [
-  { en: "BUILD", name: "만들어 드립니다", body: "홈페이지부터 앱과 3D 웹까지 제작합니다.", links: [{ href: "/make", label: "제작" }] },
+  { en: "BUILD", name: "만들어 드립니다", body: "기업과 매장 홈페이지를 제작합니다.", links: [{ href: "/make", label: "제작" }] },
   {
     en: "RUN",
     name: "운영해 드립니다",

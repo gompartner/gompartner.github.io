@@ -68,7 +68,7 @@ export const notices: Notice[] = [
   {
     id: "first-three-2026-12",
     date: "2026-12-02",
-    event: { end: "2027-01-31" },
+    event: { end: "2026-12-03" },
     banner: { src: "/notice/kakao-coupon-fix.png", label: "선착순 3곳", big: "첫 고객 무료", sub: "첫 달 수정 3건" },
     cta: { href: "https://pf.kakao.com/_JxntWX/coupons", label: "쿠폰 받기" },
     title: "처음 맡기시는 세 곳, 후기 작성 조건으로 첫 달 수정 3건 무료",

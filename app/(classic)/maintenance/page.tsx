@@ -7,7 +7,7 @@ import { maintenanceFaq, maintenanceServices, replyTerm } from "@/data/classic/m
 import { breadcrumbLd, boardServiceLd, pageMeta } from "@/lib/seo";
 
 const path = "/maintenance";
-const description = "홈페이지 유지보수는 인수 점검이 무료이고, 수정은 금액을 먼저 안내한 뒤 건별로 맡습니다. 오류 수정과 업체 변경, 보안 업데이트를 맡습니다.";
+const description = "홈페이지 유지보수는 수정 금액을 먼저 안내한 뒤 건별로 맡습니다. 오류 수정과 업체 변경, 보안 업데이트를 맡습니다.";
 
 // 11-26 유지보수 한 판으로 바꿈(예전 긴 문서 페이지와 하위 페이지 6종은 내림, 옛 주소는 이 판으로 넘긴다). 11-27 판 아래 안내(CareGuide)도 내려 판 하나만 둔다
 export const metadata: Metadata = pageMeta({
@@ -30,9 +30,9 @@ const ld = [
 ];
 
 // 11-27 판 아래 자주 묻는 질문 셋. 답은 유지보수 자료(data/classic/maintenance)와 판의 "매달 맡아 줄 곳이 필요해요" 문장 그대로
-const takeoverFree = Object.values(maintenanceFaq).flat().find((f) => f.q === "인수 점검은 비용이 있습니까?")!;
+const takeoverCost = Object.values(maintenanceFaq).flat().find((f) => f.q === "인수 점검 비용은 어떻게 됩니까?")!;
 const careFaq = [
-  { q: takeoverFree.q, a: takeoverFree.a },
+  { q: takeoverCost.q, a: takeoverCost.a },
   { q: "요청하면 언제 답을 받습니까?", a: `${replyTerm}합니다. 회신할 때 원인과 처리 기간, 금액을 함께 안내하고 동의하시면 작업합니다.` },
   { q: "월 유지관리는 무엇을 맡고 금액은 어떻게 정합니까?", a: "월 1회 정기 점검과 수정 요청을 월 단위로 맡습니다. 만료일과 백업도 함께 챙깁니다. 금액은 맡을 범위를 확인한 뒤 견적으로 드리고 1년 단위로 계약합니다." },
 ];

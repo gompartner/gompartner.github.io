@@ -3,7 +3,6 @@
 import { Fragment, useState, type ReactNode } from "react";
 import { ArrowUpRight, Check, FileText } from "lucide-react";
 import { BoardClose, BoardShell } from "@/components/classic/board/ui";
-import { EventCallout } from "@/components/classic/EventCallout";
 import { maintenanceServices, maintenanceSteps, replyTerm } from "@/data/classic/maintenance";
 
 // 11-26 유지보수 한 판. 방향 셋: (1) 서비스 6종 설명 문서를 어둡게 (2) 요금표 한 장 (3) 손님이 자기 상황을 고르면 답이 나오는 판.
@@ -14,7 +13,7 @@ const svc = (id: string) => maintenanceServices.find((s) => s.id === id)!;
 const cases: { q: string; id: string; a: string; price: string; note: string; c: string }[] = [
   { q: "사이트가 열리지 않아요", id: "fix", a: "다른 요청보다 우선 처리합니다. 원인을 찾는 동안 백업본으로 먼저 복구합니다.", price: "원인 확인 후 견적", note: "금액을 먼저 알려 드리고, 동의하시면 작업합니다", c: "#ff8a70" },
   { q: "글자나 사진을 바꾸고 싶어요", id: "fix", a: "문구, 가격, 사진, 공지를 요청하신 그대로 고칩니다. 월 계약 없이 건별로 맡기실 수 있습니다.", price: "건별 견적", note: "금액을 먼저 알려 드리고 2영업일 안에 반영합니다", c: "#ffd84d" },
-  { q: "만든 업체와 연락이 안 돼요", id: "takeover", a: "사이트와 계정을 인수해 현재 상태를 점검하고 유지보수를 이어 갑니다.", price: "인수 점검 무료", note: "이후 수정은 금액을 먼저 알려 드리고 건별로 맡습니다", c: "#7aa7ff" },
+  { q: "만든 업체와 연락이 안 돼요", id: "takeover", a: "사이트와 계정을 인수해 현재 상태를 점검하고 유지보수를 이어 갑니다.", price: "점검 후 견적", note: "이후 수정은 금액을 먼저 알려 드리고 건별로 맡습니다", c: "#7aa7ff" },
   { q: "사이트가 느려졌어요", id: "perf", a: "속도 저하 구간을 측정해 원인을 찾고 개선 방안과 기대 효과를 보고서로 드린 뒤 작업합니다.", price: "진단 후 견적", note: "진단 결과를 먼저 드립니다", c: "#ffffff" },
   { q: "AI 도구로 만든 걸 오픈하고 싶어요", id: "ai-site", a: "직접 만드신 서비스의 보안과 결제, 서버를 점검하고 보완해 실서비스로 운영할 수 있게 합니다.", price: "범위 확인 후 견적", note: "사용하시던 도구로 계속 수정할 수 있게 유지합니다", c: "#7aa7ff" },
   { q: "매달 맡아 줄 곳이 필요해요", id: "monthly", a: "월 1회 정기 점검과 수정 요청을 월 단위로 맡습니다. 만료일과 백업도 함께 챙깁니다.", price: "범위 확인 후 견적", note: "1년 단위로 계약합니다", c: "#ffd84d" },
@@ -31,7 +30,7 @@ export function CareBoard({ children }: { children?: ReactNode }) {
       {/* 11-28 첫 화면 3초 시험: 무엇을, 혜택, 문의 버튼, 안심 문구를 한 번에(상위 업체 딱개발 첫 화면과 비교해 보강) */}
       <div className="mt-8 flex flex-col gap-6 rounded-[28px] border border-white/15 bg-[#121722] p-7 md:mt-10 md:flex-row md:items-center md:justify-between md:p-10">
         <div>
-          <p className="text-[36px] font-[800] leading-[1.15] tracking-[-0.05em] md:text-[48px]">인수 점검과<br className="md:hidden" /> 보고서 무료</p>
+          <p className="text-[36px] font-[800] leading-[1.15] tracking-[-0.05em] md:text-[48px]">유지보수<br className="md:hidden" /> 업체 변경</p>
           <p className="mt-3 break-keep text-[16px] text-[#c9ced6] md:text-[17px]">이후 수정은 금액을 먼저 알려 드리고 건별로 맡습니다</p>
           <ul role="list" className="mt-5 flex flex-col gap-2 text-[15px] text-[#e3e7ee] md:flex-row md:flex-wrap md:gap-x-6">
             {["작업 전 전체 백업", "금액 먼저 안내, 동의 후 작업", replyTerm].map((t) => (
@@ -45,12 +44,10 @@ export function CareBoard({ children }: { children?: ReactNode }) {
           <label htmlFor="cr-site" className="sr-only">홈페이지 주소</label>
           <input id="cr-site" name="site" type="text" inputMode="url" autoComplete="url" placeholder="홈페이지 주소" className="min-w-0 flex-1 bg-transparent px-4 text-[16px] text-[#15171c] outline-none placeholder:text-[#8a94a6]" />
           <button type="submit" data-gtm-cta="care_takeover_check" className="inline-flex h-12 shrink-0 items-center gap-1.5 rounded-full bg-[#15171c] px-5 text-[16px] font-bold text-white hover:bg-[#2b2f38]">
-            무료 점검 신청 <ArrowUpRight size={17} aria-hidden />
+            점검 신청 <ArrowUpRight size={17} aria-hidden />
           </button>
         </form>
       </div>
-      {/* 12-02 진행 중 이벤트(첫 고객 3곳). 끝나면 지운다 */}
-      <EventCallout className="mt-5" img="/notice/kakao-coupon-fix.png" title="첫 고객 3곳은 첫 달 수정 3건까지 무료" sub="후기 세 곳 작성 조건, 1월 31일까지" href="/notice/first-three-2026-12" />
       <p className="mt-14 text-[15px] font-bold text-[#7aa7ff] md:mt-20">다른 상황별 작업과 금액</p>
       <div role="tablist" aria-label="상황" className="mt-4 grid gap-3 lg:grid-cols-3">
         {cases.map((x, i) => (

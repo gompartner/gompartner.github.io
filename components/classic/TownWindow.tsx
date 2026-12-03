@@ -46,7 +46,25 @@ const BUILD_POSTER = posterKind(Number(process.env.NEXT_PUBLIC_BUILD_AT) || Date
 
 const THREE_URL = "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 
-export function TownWindow() {
+const LD_CSS = `.tl-ld{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#0b0d12;clip-path:inset(0 0 0 0);transition:clip-path .5s cubic-bezier(.76,0,.24,1)}.tl-ld.out{clip-path:inset(0 0 100% 0)}.tl-ld .in{width:min(520px,calc(100% - 48px));display:grid;gap:20px}.tl-ld .w{display:flex;flex-wrap:wrap;gap:0 .32em;font-weight:800;letter-spacing:-.03em;line-height:1.05;font-size:clamp(30px,6vw,60px)}.tl-ld .w span{color:rgba(255,255,255,.16);transition:color .4s}.tl-ld .w span.on{background-image:linear-gradient(112deg,#fff 0%,#d5e4ff 30%,#8db4ff 52%,#e8f1ff 74%,#fff 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:tl-ice 2.4s linear infinite}@keyframes tl-ice{from{background-position:100% 0}to{background-position:-100% 0}}.tl-ld .bar{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.tl-ld .seg{display:grid;gap:8px}.tl-ld .track{height:3px;background:rgba(255,255,255,.12);border-radius:2px;overflow:hidden}.tl-ld .fill{height:100%;width:100%;background:#7aa7ff;transform-origin:0 50%;transform:scaleX(0);transition:transform 1.1s ease-out}.tl-ld .seg.on .fill{transform:scaleX(1)}.tl-ld .lab{font-size:12px;letter-spacing:.08em;color:#8a94a6}.tl-ld .seg.on .lab{color:#c9ced6}@media (prefers-reduced-motion:reduce){.tl-ld{transition:none}.tl-ld .w span.on{animation:none}.tl-ld .fill{transition:none}}`;
+/** 공통 로딩(public/3d/gp-loader.js)과 같은 모양: 글자 셋과 막대 셋. step 1~3 만큼 밝아진다 */
+function TownLoader({ on, step }: { on: boolean; step: number }) {
+  const words = ["Build,", "Run,", "Care."], labs = ["BUILD", "RUN", "CARE"];
+  return (
+    <div aria-hidden className={`tl-ld ${on ? "" : "out"}`}>
+      <style>{LD_CSS}</style>
+      <div className="in">
+        <div className="w">{words.map((w, i) => <span key={w} className={i < step ? "on" : ""}>{w}</span>)}</div>
+        <div className="bar">{labs.map((l, i) => <div key={l} className={`seg ${i < step ? "on" : ""}`}><div className="track"><div className="fill" /></div><div className="lab">{l}</div></div>)}</div>
+      </div>
+    </div>
+  );
+}
+
+export function TownWindow({ aspect = "aspect-[4/3]", zoom }: { aspect?: string; zoom?: number } = {}) {
+  // 12-03 /3d 맨 위 넓은 띠에서는 마을을 더 당겨 보인다(island의 zoom은 0.55 가까이 ~ 1.5 멀리)
+  // 휴대폰(좁은 화면)은 원래 거리 그대로
+  const base = zoom && typeof window !== "undefined" && window.innerWidth >= 1024 ? BASE.replace("zoom=1", `zoom=${zoom}`) : BASE;
   const [built] = useState(() => asm.hero);
   const [src, setSrc] = useState<string | null>(null);
   const [poster, setPoster] = useState(BUILD_POSTER);
@@ -78,7 +96,7 @@ export function TownWindow() {
         evs.forEach((e) => window.removeEventListener(e, wake));
         document.head.appendChild(link);
         setLite(false);
-        setSrc(BASE);
+        setSrc(base);
       };
       evs.forEach((e) => window.addEventListener(e, wake, { passive: true }));
       return () => {
@@ -89,12 +107,12 @@ export function TownWindow() {
     document.head.appendChild(link);
     setLite(false);
     // 11-27 대표 "메인에 3D는 2초 이내": 미리 기다리던 시간(휴대폰 0.9초, PC 0.4초)을 없애고 바로 불러온다
-    const timer = window.setTimeout(() => setSrc(built ? BASE : `${BASE}&build=1&wait=1`), 0);
+    const timer = window.setTimeout(() => setSrc(built ? BASE : `${base}&build=1&wait=1`), 0);
     return () => {
       window.clearTimeout(timer);
       link.remove();
     };
-  }, [built]);
+  }, [built, base]);
 
   // 창이 절반 넘게 보이면 설계선이 그려지고, 1초 뒤부터 3D로 바꿀 수 있다
   useEffect(() => {
@@ -140,20 +158,12 @@ export function TownWindow() {
 
   return (
     <div ref={root}>
-      <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#0f1b3d]">
+      <div className={`relative ${aspect} w-full overflow-hidden bg-[#0f1b3d]`}>
         {/* 0. 휴대폰, 태블릿: 3D 전에 보이는 완성된 마을 사진(계절 판, 위 posterKind) */}
         <img src={posterSrc(poster)} alt="" aria-hidden width={960} height={720} fetchPriority="high" decoding="async" className={`absolute inset-0 h-full w-full object-cover lg:hidden ${ready ? "invisible" : ""}`} />
-        {/* 1. 설계선(PC) */}
-        <svg aria-hidden viewBox="0 0 400 300" className={`absolute inset-0 hidden h-full w-full transition-opacity duration-500 lg:block ${ready ? "opacity-0" : "opacity-100"}`} fill="none" stroke="#7aa7ff" strokeWidth="1.2" strokeLinejoin="round" strokeLinecap="round">
-          <path className="gp-draw" pathLength={1} d="M200 52 L372 150 L200 248 L28 150 Z" style={at(0.4)} />
-          <path className="gp-draw" pathLength={1} d="M114 101 L286 199 M114 199 L286 101" strokeOpacity=".45" style={at(0.5)} />
-          {roofs.map((pts, i) => (
-            <polygon key={`r${i}`} className="gp-roof" points={pts} stroke="none" style={at(1.0 + i * 0.32)} />
-          ))}
-          {plan.map((d, i) => (
-            <path key={i} className="gp-draw" pathLength={1} d={d} strokeOpacity=".85" style={at(0.55 + i * 0.07)} />
-          ))}
-        </svg>
+        {/* 1. 12-03 대표 "배너 로딩도 공통 로딩으로": 3D 페이지들이 쓰는 공통 로딩(gp-loader)과 같은 모양을 배너 안에 띄운다.
+            Build, Run, Care 글자가 차례로 밝아지고 세 칸 막대가 찬다. 3D가 그려지면 위로 걷힌다 */}
+        <TownLoader on={!ready && (!!src || !lite)} step={src ? (loaded ? 3 : 2) : 1} />
         {/* 2. 3D 마을: 건물이 하나씩 내려앉는다 */}
         {src && (
           <iframe
@@ -164,7 +174,7 @@ export function TownWindow() {
           />
         )}
       </div>
-      <p className="gp-fade flex min-h-11 items-center gap-2 border-t border-white/10 px-4 pb-7 pt-2.5 text-[13px] leading-[1.5] text-[#aab2bf] md:text-[14px]" style={at(1.3)}>
+      <p className="sr-only">{/* 12-03 대표: 화면 설명 문구 금지. 화면 읽기 프로그램에만 남긴다 */}
         <i aria-hidden className={`h-2 w-2 shrink-0 rounded-full ${ready ? "bg-[#28c840]" : "bg-[#7aa7ff]"}`} />
         {ready || lite ? "건물 이름표를 누르면 해당 서비스 화면으로 이동합니다. 화면을 끌면 마을이 회전합니다." : "3D 마을을 조립하고 있습니다."}
       </p>

@@ -6,6 +6,7 @@ import { BoardClose, BoardShell } from "@/components/classic/board/ui";
 import { Frame } from "@/components/classic/catalog/CatalogDialog";
 import { LiveStage } from "@/components/classic/three/LiveStage";
 import { Tilt } from "@/components/classic/three/Tilt";
+import { TownWindow } from "@/components/classic/TownWindow";
 import { threeDemos, threeMeta } from "@/data/classic/three";
 
 // 11-27 대표 "구간은 다 줄여, 사람들은 시각적인 걸 선호하니 시각적인 부분에 신경 써, 설명은 AI 인용과 수집기에 잘 되도록 따로, 비교는 위키나 블로그에".
@@ -48,23 +49,13 @@ function Stage({ id, kind, name, head, href, children }: { id: string; kind: str
 
 export function ThreeBoard() {
   const room = demo("room");
-  const space = demo("space");
   return (
+    <>
+    {/* 12-03 대표: 3D 마을은 브라우저 틀 없이 배너처럼 화면 폭을 꽉 채우고 당겨 보인다. 그 아래 3D 홈페이지(트렌드)와 공간 3D(시공 전후) 칸은 내림 */}
+    <section aria-label="곰파트너 3D 마을" className="relative w-full overflow-hidden border-b border-white/10 bg-[#0f1b3d]">
+      <TownWindow aspect="aspect-[4/5] md:aspect-[21/9] md:max-h-[78vh]" zoom={0.6} />
+    </section>
     <BoardShell no="01" en="3D WEB" kw="3D 홈페이지 제작" ice="3D로 만드는 " title="홈페이지" lead={`${threeMeta.lead}.`}>
-      {/* 1. 3D 홈페이지: 스크롤하면 선으로 그린 3D가 흩어졌다가 다음 장면으로 바뀌는 브랜드 첫 화면. 11-27 대표가 "내리는 대로 장면이 다시 짜입니다"를 짚어 업계 말(스크롤)로 고침 */}
-      <Stage id="t3d-brand" kind="3D 홈페이지" name="브랜드 첫 화면" head="스크롤에 맞춰 3D 장면이 바뀝니다" href="/trend">
-        <Tilt className="mt-10 md:mt-14">
-          <Frame shot={{ src: `${V}/trend.jpg?v=11275`, frame: "browser", ratio: "16/10", alt: "3D 홈페이지를 내리며 웹과 앱, 시스템, AI, 클라우드 장면이 선으로 바뀌는 영상", video: { src: `${V}/trend.mp4?v=11285`, w: 960, h: 600 } }} sizes="(min-width: 1280px) 1200px, 92vw" />
-        </Tilt>
-      </Stage>
-
-      {/* 2. 공간 3D: 시공 전과 후를 막대로 비교하고 3D와 평면도로 둘러보기 */}
-      <Stage id="t3d-space" kind={space.category} name={space.title} head="시공 전과 후를 3D로 비교합니다" href={space.href}>
-        <Tilt>
-          <Frame shot={{ src: `${V}/space.jpg?v=11273`, frame: "browser", ratio: "16/10", alt: "시공 사례 3D 화면에서 시공 전후를 비교하고 평면도로 둘러보는 영상", video: { src: `${V}/space.mp4?v=11273`, w: 960, h: 600 } }} sizes="(min-width: 1280px) 1200px, 92vw" />
-        </Tilt>
-      </Stage>
-
       {/* 3. 제품 견적: 그 자리에서 직접 만지는 거실(가구를 놓고 옮기면 합계가 바뀐다)과 제품 하나짜리 견적 화면 셋 */}
       <section aria-labelledby="t3d-live" className="mt-20 md:mt-28">
         <Tilt>
@@ -143,5 +134,6 @@ export function ThreeBoard() {
       </p>
       <BoardClose text="제품 사진과 치수를 보내 주시면 구성과 견적을 드립니다." />
     </BoardShell>
+    </>
   );
 }
