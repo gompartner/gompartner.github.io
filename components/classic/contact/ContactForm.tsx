@@ -10,6 +10,10 @@ import { profileLink } from "@/data/classic/companyProfile";
 import { profile } from "@/data/classic/profile";
 import { projects } from "@/data/classic/projects";
 
+// 12-03 카카오로 간편 입력. REST API 키는 카카오 인가 주소에 그대로 드러나는 공개 값이고, 시크릿은 Worker(곰파트너-마케팅/kakao-login)에만 있다
+const KAKAO_REST_KEY = "702c665f1defe4cf4699f5ab9c2c1bce";
+const KAKAO_API = process.env.NODE_ENV === "development" ? "http://localhost:8799" : "https://kakao-login.gompartner.workers.dev";
+
 // 클래식 상담 신청 폼. 보내는 방식과 필드명은 /landing 폼과 같다(같은 Apps Script 시트에 쌓인다).
 
 export const SERVICES = ["홈페이지 제작", "랜딩페이지 제작", "업무 프로그램 제작", "앱 제작", "유지보수", "상담 후 결정"] as const;
@@ -20,7 +24,6 @@ export const KINDS = [
 ] as const;
 type KindId = (typeof KINDS)[number]["id"];
 
-export const BUDGETS = ["500만 원 미만", "500만~1,000만 원", "1,000만~3,000만 원", "3,000만 원 이상", "정하지 않음"] as const;
 
 // 오류가 나면 이 순서대로 첫 칸에 초점을 옮긴다
 const FIELD_IDS: Record<string, string> = { name: "cc-name", phone: "cc-phone", email: "cc-email", message: "cc-message", agree: "cc-agree" };
@@ -73,6 +76,57 @@ export function ContactForm({ compact = false }: { compact?: boolean } = {}) {
     startedAt.current = Date.now();
   }, []);
 
+  // 12-03 카카오로 간편 입력: 카카오에 다녀와 /contact?code=..&state=.. 로 돌아오면 적던 내용을 되살리고 닉네임, 이메일, 채널 친구 여부를 받는다
+  const [kakao, setKakao] = useState<{ kind: "idle" | "loading" | "done" | "fail"; channel?: boolean }>({ kind: "idle" });
+  useEffect(() => {
+    const code = params.get("code");
+    const state = params.get("state");
+    if (!code || !state) return;
+    let saved = "";
+    let back: { name?: string; phone?: string; email?: string; currentSite?: string; message?: string; search?: string } | null = null;
+    try {
+      saved = sessionStorage.getItem("kakao_state") ?? "";
+      back = JSON.parse(sessionStorage.getItem("kakao_form") ?? "null");
+      sessionStorage.removeItem("kakao_state");
+      sessionStorage.removeItem("kakao_form");
+    } catch {}
+    window.history.replaceState(null, "", window.location.pathname + (back?.search ?? ""));
+    if (back) {
+      // 카카오에 다녀오기 전에 적던 칸을 한 번 되살린다(바깥 저장소에서 읽는 값이라 effect 안에서 넣는다)
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setName(back.name ?? "");
+      setPhone(back.phone ?? "");
+      setEmail(back.email ?? "");
+      setCurrentSite(back.currentSite ?? "");
+      setMessage(back.message ?? "");
+    }
+    if (!saved || state !== saved) {
+      setKakao({ kind: "fail" });
+      return;
+    }
+    setKakao({ kind: "loading" });
+    fetch(`${KAKAO_API}/token`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ code }) })
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((d: { name?: string; email?: string; channel?: boolean }) => {
+        if (d.name) setName((n) => n || d.name || "");
+        if (d.email) setEmail((v) => v || d.email || "");
+        setKakao({ kind: "done", channel: !!d.channel });
+      })
+      .catch(() => setKakao({ kind: "fail" }));
+    // 처음 열릴 때 한 번만 읽는다
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const kakaoStart = () => {
+    const state = crypto.randomUUID();
+    try {
+      sessionStorage.setItem("kakao_state", state);
+      sessionStorage.setItem("kakao_form", JSON.stringify({ name, phone, email, currentSite, message, search: window.location.search }));
+    } catch {}
+    const q = new URLSearchParams({ client_id: KAKAO_REST_KEY, redirect_uri: `${window.location.origin}/contact`, response_type: "code", state });
+    window.location.href = `https://kauth.kakao.com/oauth/authorize?${q}`;
+  };
+
   const validate = () => {
     const e: Record<string, string> = {};
     if (!name.trim()) e.name = "이름을 입력해 주세요.";
@@ -112,6 +166,7 @@ export function ContactForm({ compact = false }: { compact?: boolean } = {}) {
       message: message.trim(),
       agree,
       marketing: marketing ? "동의" : "미동의",
+      kakao: kakao.kind === "done" ? (kakao.channel ? "카카오 입력, 채널 친구" : "카카오 입력") : "",
       ...readAttribution(),
       page: window.location.href,
       startedAt: startedAt.current,
@@ -216,6 +271,20 @@ export function ContactForm({ compact = false }: { compact?: boolean } = {}) {
           <p className="rounded-md border border-[#d63d4a] bg-white px-4 py-3 text-[16px] font-bold text-[#d63d4a]">입력 내용 {Object.keys(errors).length}곳을 확인해 주세요.</p>
         )}
       </div>
+      {!compact && (
+        <div className="rounded-md border border-[#e6e9ee] bg-[#f6f7f9] px-4 py-4">
+          <button type="button" onClick={kakaoStart} disabled={kakao.kind === "loading"} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-md px-5 text-[16px] font-bold disabled:opacity-60 sm:w-auto" style={{ background: "#FEE500", color: "#191919" }}>
+            <MessageCircle size={18} aria-hidden fill="#191919" />
+            카카오로 간편 입력
+          </button>
+          <p className="mt-2 text-[15px] leading-[1.6] text-[#5b6370]">이름과 이메일을 카카오에서 가져옵니다. 휴대폰 번호는 직접 적어 주세요.</p>
+          <div role="status">
+            {kakao.kind === "loading" && <p className="mt-2 text-[15px] font-bold text-[#3d4450]">카카오 정보를 가져오는 중입니다.</p>}
+            {kakao.kind === "done" && <p className="mt-2 text-[15px] font-bold text-[#15803d]">카카오에서 이름과 이메일을 가져왔습니다. 이름이 별명이면 고쳐 주세요.</p>}
+            {kakao.kind === "fail" && <p className={err}>카카오 정보를 가져오지 못했습니다. 직접 입력해 주세요.</p>}
+          </div>
+        </div>
+      )}
       <div className="grid gap-7 md:grid-cols-2 md:gap-6">
         <div className="min-w-0">
           <label htmlFor="cc-name" className={label}>
