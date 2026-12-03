@@ -30,6 +30,7 @@ const BOARDS = [
 // 햄버거 메뉴에만 더 나오는 것
 const MORE: { href: string; label: string; ko: string; big?: boolean }[] = [
   { href: "/story", label: "About", ko: "회사소개" },
+  { href: "/en", label: "English", ko: "영문" },
 ];
 
 // 아래 스타일 설명(11-26 점검: 스타일 문자열 안의 주석은 공개 파일에 그대로 실려서 밖으로 뺐다)
@@ -153,6 +154,10 @@ export function ClassicHeader() {
             {/* 통합검색 페이지 데이터는 약 690KB(압축 약 185KB)라 미리받지 않는다. 휴대폰 첫 화면에도 보이는 아이콘이라 메인 첫 방문마다 받고 있었다 */}
             <Link href="/search" prefetch={false} aria-label="통합검색" title="통합검색" aria-current={pathname === "/search" ? "page" : undefined} className={cn(icon, "aria-[current=page]:text-white")}>
               <Search size={20} aria-hidden />
+            </Link>
+            {/* 12-03 영문 한 장(/en). 지원서를 본 외국계 담당자용 */}
+            <Link href="/en" lang="en" hrefLang="en" title="English" aria-current={pathname === "/en" ? "page" : undefined} className="inline-flex h-11 items-center rounded-md px-2 text-[14px] font-[800] tracking-[0.04em] text-[#c9ced6] hover:text-white aria-[current=page]:text-white">
+              EN
             </Link>
             <ThemeSwitch className={cn(icon, "hidden md:grid")} />
             <button type="button" onClick={() => setOpen(true)} aria-label="메뉴 열기" aria-haspopup="dialog" aria-expanded={open} className={cn(icon, "text-white", "md:hidden")}>

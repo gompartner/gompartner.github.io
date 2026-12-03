@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { ArrowRight, X } from "lucide-react";
 
@@ -48,6 +49,7 @@ html[data-gp-promo=off] .gpb{display:none}
 const HIDE_SCRIPT = `try{if(Date.now()-(+localStorage.getItem("${KEY}")||0)<${WEEK})document.documentElement.dataset.gpPromo="off"}catch(e){}`;
 
 export function PromoBar() {
+  const pathname = usePathname();
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -58,7 +60,8 @@ export function PromoBar() {
     return () => io.disconnect();
   }, []);
 
-  if (!ON) return null;
+  // 12-03 영문 페이지(/en)에는 한국어 이벤트 띠를 띄우지 않는다
+  if (!ON || pathname === "/en") return null;
 
   const close = () => {
     document.documentElement.dataset.gpPromo = "off";

@@ -131,6 +131,9 @@ export function ClassicFooter() {
             <Link href="/privacy" className="inline-flex min-h-11 items-center self-start font-bold text-white hover:underline">
               개인정보처리방침
             </Link>
+            <Link href="/en" lang="en" hrefLang="en" className="inline-flex min-h-11 items-center self-start font-bold text-white hover:underline">
+              English
+            </Link>
           </div>
           <div className="md:text-right">
             <p>
