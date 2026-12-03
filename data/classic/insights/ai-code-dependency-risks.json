@@ -1,0 +1,110 @@
+{
+  "slug": "ai-code-dependency-risks",
+  "date": "2026-11-21",
+  "series": "AI로 만든 서비스 운영",
+  "no": 8,
+  "title": "AI가 만든 코드의 의존성, 없는 패키지 이름과 오래된 버전",
+  "summary": "AI가 지어낸 패키지 이름 20만여 개, 가짜 패키지 1만 5천 회 설치. 설치 전 확인과 버전 점검 방법입니다.",
+  "blocks": [
+    {
+      "p": [
+        "의존성은 서비스가 가져다 쓰는 외부 코드 묶음(패키지)입니다. Next.js 앱 하나에도 수백 개가 딸려 옵니다. AI 도구는 코드를 만들면서 필요한 패키지를 선택해 설치 명령까지 적어 줍니다. 이때 두 가지가 문제가 됩니다. 존재하지 않는 패키지 이름을 지어내는 경우와, 학습한 시점의 오래된 버전을 그대로 쓰는 경우입니다."
+      ]
+    },
+    {
+      "h": "AI가 없는 패키지 이름을 얼마나 지어냅니까?",
+      "p": [
+        "Spracklen 등 미국 대학 연구진은 코드 생성 AI 모델 16개로 파이썬과 자바스크립트 코드 576,000개를 만들어 분석했습니다. 2025년 USENIX Security 학회 발표 논문입니다. 코드가 추천한 패키지 중 실제로 없는 이름의 비율은 상용 모델이 최소 5.2%, 공개 모델이 21.7%였습니다. 지어낸 패키지 이름은 중복을 빼고 205,474개였습니다.",
+        "없는 이름이면 설치가 실패하고 끝날 것 같지만 그렇지 않습니다. 공격자가 AI가 자주 지어내는 이름을 먼저 등록해 두면, 그 이름을 설치한 개발자는 공격자의 코드를 받습니다. 이 수법을 슬롭스쿼팅(slopsquatting)이라고 부릅니다. 철자가 비슷한 이름을 노리는 타이포스쿼팅에서 나온 말입니다."
+      ]
+    },
+    {
+      "h": "실제로 설치한 사람이 있었습니까?",
+      "p": [
+        "The Register는 2024년 3월, Lasso Security 연구원 Bar Lanyado의 실험을 보도했습니다. 그는 AI 모델이 허깅페이스 도구를 설치하라며 pip install huggingface-cli 명령을 반복해서 제안하는 것을 확인했습니다. 실제 허깅페이스 공식 설치 방법은 이 이름이 아니었습니다. 그는 빈 패키지를 이 이름으로 PyPI(파이썬 패키지 저장소)에 올렸습니다. 이 패키지는 약 3개월 동안 15,000회 넘게 설치됐습니다.",
+        "알리바바의 GraphTranslator 저장소 설치 안내에도 이 가짜 패키지 설치 명령이 들어가 있었습니다. Lanyado가 올린 것은 빈 패키지였지만, 공격자가 올렸다면 같은 경로로 악성 코드가 설치됐을 것입니다.",
+        "같은 보도에 실린 실험 결과에서 GPT-4 응답의 24.2%, GPT-3.5 응답의 22.2%에 없는 패키지가 들어 있었습니다."
+      ]
+    },
+    {
+      "h": "오래된 버전은 왜 문제가 됩니까?",
+      "p": [
+        "AI 모델은 학습을 마친 시점까지의 코드를 기준으로 답합니다. 그 뒤에 나온 보안 패치는 모릅니다. 2025년 12월 3일 React 팀은 React Server Components(서버에서 화면을 만드는 React 기능)에서 인증 없이 원격으로 코드를 실행할 수 있는 취약점 CVE-2025-55182를 공개했습니다. CVSS 10.0, 가장 높은 등급입니다.",
+        "React 19.0, 19.1.0, 19.1.1, 19.2.0을 쓰는 서버 컴포넌트 앱이 대상이었고 Next.js App Router 앱이 여기에 포함됐습니다. 수정 버전은 19.0.1, 19.1.2, 19.2.1입니다. Vercel은 12월 5일부터 이 취약점이 있는 Next.js 버전의 새 배포를 기본으로 막았습니다. 이 시기에 AI 도구로 만든 Next.js 앱을 인수했다면 코드를 하나도 수정하지 않았는데 배포가 실패하는 상황을 겪었을 수 있습니다.",
+        "Vercel은 환경변수 DANGEROUSLY_DEPLOY_VULNERABLE_CVE_2025_66478=1로 이 차단을 끌 수 있다고 안내하면서도, 실제 해결은 버전을 올리는 것이라고 적었습니다. 배포가 막혔다고 이 값을 넣어 우회하면 취약한 서버를 그대로 운영하게 됩니다.",
+        "한 번 올린 버전으로 끝나지도 않았습니다. React 블로그는 이후 같은 영역의 추가 취약점을 공지했습니다. 서비스 거부 취약점 CVE-2025-55184와 CVE-2025-67779(CVSS 7.5), 소스 코드 노출 취약점 CVE-2025-55183(CVSS 5.3), 2026년 1월 26일 공개된 서비스 거부 취약점 CVE-2026-23864(CVSS 7.5)입니다. React 팀은 호스팅 회사의 임시 차단은 버전 업그레이드를 대신하지 못한다고 적었습니다. 운영 중에는 React와 Next.js 보안 공지를 계속 확인하고, 공지가 나오면 그 주 안에 버전을 올립니다."
+      ]
+    },
+    {
+      "h": "설치 전에 무엇을 확인합니까?",
+      "table": {
+        "head": [
+          "확인 항목",
+          "확인 방법",
+          "의심할 신호"
+        ],
+        "rows": [
+          [
+            "패키지가 실제로 있는지",
+            "npm view 이름",
+            "결과 없음"
+          ],
+          [
+            "언제 처음 올라왔는지",
+            "npm view 이름 time.created",
+            "최근 며칠 안"
+          ],
+          [
+            "공식 저장소가 있는지",
+            "npm view 이름 repository.url",
+            "비어 있음"
+          ],
+          [
+            "공식 문서의 이름과 같은지",
+            "제조사 문서의 설치 명령",
+            "철자가 조금 다름"
+          ],
+          [
+            "알려진 취약점",
+            "npm audit",
+            "high, critical"
+          ]
+        ]
+      },
+      "p": [
+        "명령은 이렇습니다."
+      ]
+    },
+    {
+      "code": "npm view 패키지이름 time.created repository.url\nnpm ls next react react-dom\nnpm audit --omit=dev"
+    },
+    {
+      "p": [
+        "npm ls는 지금 설치된 실제 버전을 보여 줍니다. package.json에 적힌 범위와 실제 설치 버전이 다를 수 있어 둘 다 확인합니다."
+      ]
+    },
+    {
+      "h": "국내에서는 무엇이 다릅니까?",
+      "p": [
+        "국내 결제 연동도 SDK(결제대행사가 제공하는 연동 코드) 세대가 바뀌었습니다. 포트원은 예전 이름이 아임포트이고, 지금 공식 문서는 V2 연동을 기준으로 안내합니다. V2 결제 확인 방법은 결제 단건 조회 API(GET /payments/{paymentId})에 \"PortOne 시크릿\" 형식의 인증 헤더를 붙여 부르는 방식입니다. V2 이전에 쓰인 블로그 예제는 V1 기준이라, AI가 만든 결제 코드가 어느 세대를 따르는지 먼저 확인합니다. 두 세대는 인증 방식과 API 주소가 다릅니다.",
+        "국내 결제 SDK는 이름이 비슷한 비공식 패키지를 피하는 것도 중요합니다. 설치 명령은 AI 답이 아니라 결제대행사 개발자 문서에서 복사합니다. 블로그 예제의 패키지 이름이 공식 문서와 한 글자라도 다르면 설치하지 않습니다.",
+        "인수한 서비스에서는 이 순서로 정리합니다.",
+        "package.json의 모든 패키지가 npm에 실제로 있는지 확인합니다.",
+        "결제, 로그인 SDK 이름을 공식 문서의 이름과 대조합니다.",
+        "npm ls로 Next.js, React 실제 버전을 확인하고 보안 공지와 비교합니다.",
+        "npm audit의 high, critical 항목부터 올립니다.",
+        "버전을 올린 뒤 결제와 로그인을 실제로 한 번씩 해 봅니다.",
+        "참고: Spracklen 외, We Have a Package for You! A Comprehensive Analysis of Package Hallucinations by Code Generating LLMs, USENIX Security 2025 (https://arxiv.org/abs/2406.10279) / The Register, AI bots hallucinate software packages and devs download them, 2024-03-28 (https://www.theregister.com/2024/03/28/ai_bots_hallucinate_software_packages/) / React 블로그, Critical Security Vulnerability in React Server Components, 2025-12-03 (https://react.dev/blog/2025/12/03/critical-security-vulnerability-in-react-server-components) / Vercel Changelog, New deployments of vulnerable Next.js applications are now blocked, 2025-12-05 (https://vercel.com/changelog/new-deployments-of-vulnerable-next-js-applications-are-now-blocked-by) / 포트원 개발자센터, V2 결제 연동 (https://developers.portone.io/opi/ko/integration/start/v2/checkout)"
+      ]
+    }
+  ],
+  "next": "혼자 만든 서비스의 로그인과 결제를 국내에 맞출 때 막히는 곳",
+  "image": {
+    "src": "/images/insight/ai-code-dependency-risks.jpg",
+    "alt": "곰파트너 인사이트 제목 카드"
+  },
+  "service": {
+    "href": "/maintenance",
+    "label": "보안 업데이트 서비스 보기"
+  }
+}

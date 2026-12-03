@@ -1,0 +1,98 @@
+{
+  "slug": "supabase-rls-off-exposure-cases",
+  "date": "2026-11-18",
+  "series": "AI로 만든 서비스 운영",
+  "no": 2,
+  "title": "Supabase 행 수준 보안(RLS)을 끄고 출시한 서비스, 실제로 열린 데이터",
+  "summary": "Lovable 앱 170곳과 Moltbook 사례. 공개 키 하나로 DB 전체를 읽고 쓸 수 있었던 이유와 확인 순서입니다.",
+  "blocks": [
+    {
+      "p": [
+        "Lovable, Bolt, v0로 만든 서비스는 데이터베이스로 Supabase를 많이 씁니다. Supabase는 브라우저가 서버를 거치지 않고 데이터베이스에 바로 요청하는 구조입니다. 그래서 브라우저 코드에 Supabase 주소와 공개 키가 들어갑니다. 이 구조가 안전하려면 행 수준 보안(RLS, Row Level Security)이 켜져 있어야 합니다. RLS는 표의 줄마다 누가 읽고 쓸 수 있는지 정하는 규칙입니다."
+      ]
+    },
+    {
+      "h": "RLS가 꺼져 있으면 실제로 무엇이 열립니까?",
+      "p": [
+        "Supabase 공식 문서의 점검 항목(lint 0013, rls_disabled_in_public)은 public 스키마의 표에 RLS가 꺼져 있으면 프로젝트 주소를 아는 누구나 그 표의 행을 만들고 읽고 수정하고 지울 수 있다고 적고 있습니다. 공개 키는 브라우저에 들어가 있으므로 프로젝트 주소와 키는 페이지 소스만 열어도 보입니다.",
+        "Supabase 문서는 RLS를 켜면 정책을 만들기 전까지 공개 키로는 API에서 데이터에 접근할 수 없다고 설명합니다. 반대로 서버용 시크릿 키(옛 service_role 키)는 RLS를 건너뛰므로 브라우저에 두면 안 된다고 경고합니다."
+      ],
+      "table": {
+        "head": [
+          "상태",
+          "공개 키로 할 수 있는 일"
+        ],
+        "rows": [
+          [
+            "RLS 꺼짐",
+            "표 전체 조회와 수정, 삭제, 새 행 추가"
+          ],
+          [
+            "RLS 켜짐, 정책 없음",
+            "API로는 아무 데이터도 조회할 수 없음"
+          ],
+          [
+            "RLS 켜짐, 본인 행만 허용",
+            "로그인한 본인 데이터만 조회"
+          ],
+          [
+            "RLS 켜짐, 정책이 using (true)",
+            "꺼진 것과 비슷하게 전체 공개"
+          ]
+        ]
+      }
+    },
+    {
+      "h": "Lovable 앱에서는 무엇이 노출됐습니까?",
+      "p": [
+        "2025년 3월 20일, Matt Palmer는 Lovable로 만든 사이트 Linkable에서 이 문제를 발견했습니다. 다음 날 Lovable에 알리고 Lovable Launched(Lovable 앱 소개 목록)에 올라온 사이트를 검사했습니다. 그가 공개한 성명에 따르면 1,645개 프로젝트 중 170개(약 10.3%)에서 303개 엔드포인트(데이터를 주고받는 주소)가 RLS 없이 열려 있었습니다. 검사는 로그인 없이 볼 수 있는 첫 화면만 대상으로 했습니다.",
+        "노출된 데이터에는 이름과 전화번호, 이메일과 결제 정보가 있었습니다. 일부 사이트에서는 구글 지도와 Gemini, eBay API 토큰도 나왔습니다. Linkable에서는 결제 상태가 \"paid\"인 행을 직접 넣을 수 있었습니다. 결제대행사를 거치지 않고 결제 완료 상태를 만들 수 있었다는 뜻입니다.",
+        "Lovable은 4월 24일 Lovable 2.0을 내며 보안 검사 기능을 추가했습니다. Palmer는 이 기능이 정책이 있는지만 확인하고 정책이 올바른지는 확인하지 않는다고 지적했습니다. 이 문제는 5월 CVE-2025-48757로 등록됐고 CVSS 3.1 기준 9.3점입니다. CVE 설명에는 Lovable이 각 고객이 책임을 진다는 이유로 이의를 제기했다는 메모가 함께 붙어 있습니다."
+      ]
+    },
+    {
+      "h": "다른 서비스에서도 같은 일이 있었습니까?",
+      "p": [
+        "2026년 1월 31일 보안 기업 Wiz는 AI 에이전트용 소셜 서비스 Moltbook에서 같은 구조의 노출을 찾았습니다. 운영 자바스크립트 파일에 Supabase 키가 들어 있었고 RLS 정책이 없었습니다. Wiz가 공개한 수치는 API 인증 토큰 150만 개와 이메일 주소 35,000개, 에이전트 사이 비공개 메시지 4,060건입니다. 일부 메시지에는 OpenAI API 키가 평문으로 들어 있었습니다.",
+        "Wiz 글에 따르면 창업자는 코드를 직접 한 줄도 쓰지 않았고 AI가 만들었다고 공개적으로 말했습니다. 연락 후 약 3시간 동안 네 차례 수정이 이어졌습니다. 첫 수정 뒤에도 로그인 없이 게시글을 수정할 수 있는 쓰기 권한이 남아 있었고, 세 번째 수정에서 막혔습니다. 마지막 수정 직전에는 가입 대기자 이메일 표와 본인 확인 표가 추가로 발견됐습니다. 표 하나를 수정해도 다른 표가 열려 있으면 노출은 계속됩니다."
+      ]
+    },
+    {
+      "h": "인수한 서비스는 어떤 순서로 확인합니까?",
+      "p": [
+        "Supabase 대시보드의 Security Advisor에서 rls_disabled_in_public 경고가 있는지 확인합니다.",
+        "같은 화면에서 permissive_rls_policy(지나치게 넓은 정책) 경고를 확인합니다.",
+        "브라우저 자바스크립트에 들어간 키가 공개 키인지, 시크릿 키인지 확인합니다.",
+        "결제 상태, 회원 등급처럼 이용자가 바꾸면 안 되는 열을 브라우저에서 수정할 수 있는지 확인합니다.",
+        "Storage 버킷(파일 저장소)이 공개로 되어 있고 목록 조회까지 허용되는지 확인합니다.",
+        "RLS를 켜고 본인 데이터만 읽게 하는 기본 형태는 Supabase 문서 기준으로 이렇습니다."
+      ]
+    },
+    {
+      "code": "alter table public.orders enable row level security;\n\ncreate policy \"본인 주문만 조회\"\non public.orders for select\nto authenticated\nusing ( (select auth.uid()) = user_id );"
+    },
+    {
+      "p": [
+        "정책을 만들 때 자주 틀리는 곳이 하나 더 있습니다. 관리자 여부를 이용자 메타데이터(user_metadata)로 판단하는 정책입니다. Supabase 점검 항목 0015(rls_references_user_metadata)는 이 값을 정책에 쓰는 경우를 경고합니다. 이용자 메타데이터는 로그인한 이용자가 직접 수정할 수 있는 값이라, 이 값으로 관리자를 가르면 누구나 스스로 관리자가 될 수 있습니다. 권한은 이용자가 수정할 수 없는 별도 표나 서버 쪽 설정에 둡니다.",
+        "RLS를 켜면 그때까지 되던 화면이 빈 목록으로 바뀔 수 있습니다. 정책을 표마다 만들고 화면을 다시 확인한 뒤 배포합니다."
+      ]
+    },
+    {
+      "h": "국내에서는 무엇이 다릅니까?",
+      "p": [
+        "위 두 사례는 연구자가 알리고 회사가 수정하는 순서로 진행됐습니다. 국내 개인정보 보호법은 처리자에게 신고 의무를 둡니다. 개인정보보호위원회 안내에 따르면 외부의 불법적인 접근으로 개인정보가 유출된 경우에는 인원과 관계없이 72시간 안에 신고합니다. 1천 명 이상 유출이나 민감정보, 고유식별정보 유출도 신고 대상입니다.",
+        "RLS가 꺼진 표를 누군가 실제로 조회했다면 외부의 불법적인 접근에 해당할 수 있습니다. 문제는 조회 여부를 판단할 기록입니다. 수정 전에 Supabase 로그 화면의 API 요청 기록을 먼저 내려받아 두어야 신고 여부와 범위를 판단할 수 있습니다. 설정부터 수정하고 기록을 남기지 않으면 노출 기간에 누가 무엇을 가져갔는지 확인할 방법이 없어집니다.",
+        "참고: Matt Palmer, Statement on CVE-2025-48757 (https://mattpalmer.io/posts/statement-on-CVE-2025-48757/) / Tenable, CVE-2025-48757 (https://www.tenable.com/cve/CVE-2025-48757) / Wiz, Exposed Moltbook Database Reveals Millions of API Keys, 2026-02-02 (https://www.wiz.io/blog/exposed-moltbook-database-reveals-millions-of-api-keys) / Supabase 문서, Row Level Security (https://supabase.com/docs/guides/database/postgres/row-level-security) / Supabase 문서, Database Advisors 0013 (https://supabase.com/docs/guides/database/database-advisors?lint=0013_rls_disabled_in_public) / 개인정보보호위원회, 유출 신고 안내 (https://www.pipc.go.kr/np/default/page.do?mCode=D030040000)"
+      ]
+    }
+  ],
+  "next": "프런트 코드에 들어간 API 키와 하루 만에 쌓인 청구서",
+  "image": {
+    "src": "/images/insight/supabase-rls-off-exposure-cases.jpg",
+    "alt": "곰파트너 인사이트 제목 카드"
+  },
+  "service": {
+    "href": "/maintenance",
+    "label": "오류 수정 서비스 보기"
+  }
+}

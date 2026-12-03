@@ -50,6 +50,7 @@ export const termSlugs: Record<string, string> = {
   g31: "ui-states", g32: "comment-share", g33: "spacing", g34: "responsive", g35: "typography", g36: "image-ratio",
   g37: "public-home", g38: "public-required", g39: "accessibility", g40: "online-application", g41: "company-about", g42: "trust",
   g43: "careers", g44: "trends", g45: "cta", g46: "favicon", g47: "landing-page", go1: "domain-server", go2: "admin-edit", go3: "contract-handover", go4: "search-records",
+  gp1: "plan-documents", gp2: "plan-meeting", gp3: "storyboard-marks", gd1: "dev-stages", gd2: "estimate-items", gd3: "build-methods", gp4: "ai-planning", gp5: "ai-search-planning", gp6: "vibe-coding-planning", gd4: "ai-dev-terms", gd5: "modern-web-stack", gd6: "security-incident-terms",
 };
 
 export const termHref = (g: TermGroup) => `/knowledge/terms/${termSlugs[g.id]}`;
@@ -368,6 +369,7 @@ function rawTopics(): Topic[] {
   return [
     { id: "plan", label: "기획", desc: "만들기 전에 정할 것. 업체 고르기와 견적 질문, 유지비와 웹 변천사", groups: [
       { title: "웹 변천사", items: ["/knowledge/history", "/knowledge/company-homepage", "/knowledge/public-homepage", "/knowledge/personal-homepage", "/knowledge/ai-and-homepage"].map(doc) },
+      { title: "기획 용어", items: ["gp1", "gp2", "gp3", "gp4", "gp5", "gp6"].map(term) },
       { title: "업체와 견적", items: [{ label: "홈페이지 제작 업체 고르는 법", href: "/knowledge/choose-builder" }, ...series("업체 선정"), { label: "홈페이지 견적 질문지(PDF)", href: "/jaryo/estimate" }] },
     ] },
     { id: "design", label: "디자인", desc: "화면 부품의 이름과 디자인 용어, 페이지 종류별 화면과 시안, 기기에 따라 바뀐 화면", groups: [
@@ -378,6 +380,7 @@ function rawTopics(): Topic[] {
     ] },
     { id: "dev", label: "개발", desc: "만드는 도구(CMS)와 서버 언어 버전, 브라우저 호환과 화면 기술(플래시와 jQuery). 페이지 무게와 앱, AI로 만든 서비스", groups: [
       { title: "문서", items: [...["/knowledge/cms", "/knowledge/server-language", "/knowledge/browser", "/knowledge/flash-jquery", "/knowledge/page-weight", "/knowledge/php", "/knowledge/app"].map(doc), { label: "3D 홈페이지 제작 안내", href: "/knowledge/3d-web" }] },
+      { title: "개발 용어", items: ["gd1", "gd2", "gd3", "gd4", "gd5", "gd6"].map(term) },
       { title: "AI로 만든 서비스 운영", items: series("AI로 만든 서비스 운영") },
     ] },
     { id: "infra", label: "인프라", desc: "도메인과 서버, 호스팅, https와 인증서", groups: [
@@ -442,6 +445,18 @@ export function relatedOf(href: string, limit = 3): TreeNode[] {
 
 /** 최근 수정된 문서. 인사이트는 글 날짜에서 자동으로, 나머지는 더한 날 직접 적는다(지어내지 않기) */
 export const manualLog: { date: string; kind: string; title: string; href: string }[] = [
+  { date: "2026-12-01", kind: "기획", title: "AI 기능 기획 용어", href: "/knowledge/terms/ai-planning" },
+  { date: "2026-12-01", kind: "기획", title: "AI 검색 시대 기획 용어", href: "/knowledge/terms/ai-search-planning" },
+  { date: "2026-12-01", kind: "기획", title: "AI로 만들 때 기획 용어", href: "/knowledge/terms/vibe-coding-planning" },
+  { date: "2026-12-01", kind: "개발", title: "AI 개발 용어", href: "/knowledge/terms/ai-dev-terms" },
+  { date: "2026-12-01", kind: "개발", title: "요즘 홈페이지 기술 용어", href: "/knowledge/terms/modern-web-stack" },
+  { date: "2026-12-01", kind: "개발", title: "홈페이지 보안 사고 용어", href: "/knowledge/terms/security-incident-terms" },
+  { date: "2026-12-01", kind: "기획", title: "기획 문서 종류", href: "/knowledge/terms/plan-documents" },
+  { date: "2026-12-01", kind: "기획", title: "기획 회의 용어", href: "/knowledge/terms/plan-meeting" },
+  { date: "2026-12-01", kind: "기획", title: "화면 설계서 표시", href: "/knowledge/terms/storyboard-marks" },
+  { date: "2026-12-01", kind: "개발", title: "개발 단계 용어", href: "/knowledge/terms/dev-stages" },
+  { date: "2026-12-01", kind: "개발", title: "견적서 개발 항목", href: "/knowledge/terms/estimate-items" },
+  { date: "2026-12-01", kind: "개발", title: "홈페이지 만드는 방식", href: "/knowledge/terms/build-methods" },
   { date: "2026-11-29", kind: "디자인", title: "CTA 종류", href: "/knowledge/terms/cta" },
   { date: "2026-11-29", kind: "디자인", title: "파비콘과 홈 화면 아이콘", href: "/knowledge/terms/favicon" },
   { date: "2026-11-29", kind: "디자인", title: "랜딩페이지 용어", href: "/knowledge/terms/landing-page" },
