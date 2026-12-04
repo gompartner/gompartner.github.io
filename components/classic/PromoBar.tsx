@@ -12,7 +12,8 @@ import { ArrowRight, X } from "lucide-react";
 //  - 버튼 위로 빛이 한 번씩 지나간다
 //  - 움직임 줄이기 설정이면 모두 멈춘다
 // 닫으면 7일 동안 다시 안 보인다(이 브라우저에만). 1곳이 차면 ON을 false로 바꾸고 data/classic/notices.ts 의 이벤트 끝 날짜를 그날로 고친다.
-const ON = true;
+// 12-04 대표 "노란 띠 제거": 띠를 내렸다(이벤트는 공지 게시판에 그대로)
+const ON = false;
 const EVENT_URL = "/notice?c=event";
 const KEY = "gp-promo-1202-closed";
 const WEEK = 7 * 24 * 60 * 60 * 1000;

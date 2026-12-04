@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { SeasonWindow, SeasonSnow } from "@/components/classic/SeasonWindow";
+import { WorksWindow } from "@/components/classic/WorksWindow";
 import { BuildGate } from "@/components/classic/BuildGate";
 import { cssMin } from "@/lib/cssMin";
 
@@ -107,7 +107,6 @@ export function HeroBuild() {
       {/* overflow-clip: hidden이면 날아오는 부품 때문에 구역 안쪽이 스크롤되어 화면이 잠깐 밀린다 */}
       <section aria-labelledby="c-hero" className="relative isolate overflow-clip bg-[#0b0d12] text-white">
         <style>{cssMin(css)}</style>
-        <SeasonSnow />
         {/* 바탕: 모눈과 큰 원호 */}
         <div aria-hidden className="gp-fade absolute inset-0 -z-10 bg-[linear-gradient(rgba(122,167,255,.06)_1px,transparent_1px),linear-gradient(90deg,rgba(122,167,255,.06)_1px,transparent_1px)] bg-[size:48px_48px]" style={at(0)} />
         <svg aria-hidden viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 -z-10 h-full w-full" fill="none" strokeLinecap="round">
@@ -170,9 +169,9 @@ export function HeroBuild() {
             </p>
           </div>
 
-          {/* 12-04 대표 "저 영역을 틀에 묶지 말고": 시즌에는 브라우저 창틀과 서비스 이름표 없이 그림이 바탕에 그대로 떠 있게(SeasonWindow) */}
-          <div className="gp-fade relative order-4 mt-6 -z-[5] max-lg:-mt-56 lg:order-none lg:-my-16" style={at(0.3)}>
-            <SeasonWindow />
+          {/* 오른쪽: 제작 사례를 PC와 휴대폰 두 기기로(12-04 대표 "틀을 바꾸고 싶다", 3D 마을은 /3d로) */}
+          <div className="gp-fade relative order-4 mt-10 lg:order-none lg:mt-0" style={at(0.3)}>
+            <WorksWindow />
           </div>
         </div>
       </section>

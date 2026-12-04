@@ -26,7 +26,6 @@ export const enServices = [
 
 /** 작업 사례 여섯 개(그림은 한국어 /works 와 같은 실제 화면) */
 export const enWorks = [
-  { id: "site", kind: "Website", name: "Gompartner website", line: "Pick a type or situation and see the screens, price and schedule right away.", href: "/", host: "gompartner.co.kr", img: "/images/works/site-pc.jpg" },
   { id: "landing", kind: "Landing page", name: "Build, Run, Care landing", line: "Full-screen motion scenes layered with real working screens such as bookings and orders.", href: "/trend", host: "gompartner.co.kr/trend", img: "/images/works/landing-pc.jpg" },
   { id: "sumuk", kind: "Landing page", name: "Ink painting website", line: "Type a business name and a brush writes it on the gate sign, stroke by stroke.", href: "/k-sumuk/", host: "gompartner.co.kr/k-sumuk", img: "/images/works/sumuk2-pc.jpg" },
   { id: "jangbu", kind: "Business tool", name: "Jangbu invoices", line: "Send a statement as a link and get a receipt confirmed with fingerprint or Face ID.", href: "https://jangbu.gompartner.co.kr/", host: "jangbu.gompartner.co.kr", img: "/images/works/jangbu-pc.jpg" },
