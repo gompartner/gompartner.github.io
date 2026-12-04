@@ -601,3 +601,28 @@ export const privacyVersions: PolicyVersion[] = [
   v9.sections = walk(v9.sections) as PolicySection[];
   privacyVersions.unshift(v9);
 }
+
+/* 10판(12-04 준비, 12월 12일 시행): 상담 신청 화면의 카카오 간편 입력(선택)을 더한다.
+   대표 "카카오로 이름하고 휴대전화 가져오게", "3년으로 맞추자": 카카오 로그인 동의 항목(이름, 휴대폰 번호 등)과 상담 정보 보유 기간 3년. 9판 본문에서 바뀌는 곳만 고친다 */
+{
+  const v9 = privacyVersions[0];
+  const v10: PolicyVersion = structuredClone(v9);
+  v9.note = "2026년 12월 11일까지 시행";
+  v10.id = "10";
+  v10.date = "2026년 12월 12일";
+  v10.note = "2026년 12월 12일 시행";
+  v10.change = "홈페이지 상담에 카카오 간편 입력(선택) 항목 추가, 상담 정보 보유 기간 3년으로 변경";
+  const home = v10.sections[1].body.find((b): b is SubSection => typeof b === "object" && !Array.isArray(b) && "id" in b && b.id === "homepage")!;
+  const tables = home.body.flatMap((s) => (typeof s === "object" && !Array.isArray(s) && "body" in s ? s.body : [])).filter((b): b is Table => typeof b === "object" && !Array.isArray(b) && "rows" in b);
+  const items = tables.find((t) => t.caption === "홈페이지 상담 처리 항목")!;
+  items.rows.splice(1, 0, [
+    "카카오 간편 입력(선택)",
+    "카카오계정의 이름, 휴대폰 번호, 이메일, 닉네임, 카카오톡 채널 추가 상태(이용자가 동의한 항목만)",
+    "상담 신청 화면에서 카카오 로그인에 동의하면 카카오에서 제공",
+  ]);
+  const keep = tables.find((t) => t.caption === "홈페이지 상담 보유 기간")!;
+  // 12-04 대표 "3년으로 맞추자": 상담 정보 보유 기간을 1년에서 3년으로(다시 찾는 고객의 이전 상담 이력 확인)
+  keep.rows = keep.rows.map((r) => (r[0] === "상담 신청, 카카오톡 상담, 이메일 문의 정보" ? ["상담 신청, 카카오 간편 입력, 카카오톡 상담, 이메일 문의 정보", "상담 종료일로부터 3년"] : r));
+  v10.sections[10].body = ["이 개인정보처리방침은 2026년 12월 12일부터 적용됩니다. 내용이 추가, 삭제, 수정되는 경우 시행 7일 전부터 홈페이지와 각 서비스 화면을 통해 알립니다. 지난 처리방침은 아래 변경 이력에서 볼 수 있습니다."];
+  privacyVersions.unshift(v10);
+}

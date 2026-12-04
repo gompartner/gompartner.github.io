@@ -8,6 +8,8 @@ export interface Profile {
   location: string;
   email: string;
   phone: string;
+  /** 카카오톡 채널 채팅 주소(연락처 목록 세 번째) */
+  kakaoChat?: string;
   fax?: string;
   bizNo: string;
   avatarUrl: string;

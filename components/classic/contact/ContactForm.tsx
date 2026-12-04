@@ -267,7 +267,7 @@ export function ContactForm({ compact = false }: { compact?: boolean } = {}) {
   }
 
   return (
-    <form onSubmit={submit} noValidate className="space-y-7 border-t-2 border-[#15171c] pt-8">
+    <form onSubmit={submit} noValidate className="space-y-7">
       <div role="alert" className="empty:hidden">
         {Object.keys(errors).length > 0 && (
           <p className="rounded-md border border-[#d63d4a] bg-white px-4 py-3 text-[16px] font-bold text-[#d63d4a]">입력 내용 {Object.keys(errors).length}곳을 확인해 주세요.</p>
@@ -279,8 +279,8 @@ export function ContactForm({ compact = false }: { compact?: boolean } = {}) {
           {kakao.kind === "loading" ? "카카오 정보를 가져오는 중" : "카카오로 간편 입력"}
         </button>
         <div role="status">{kakao.kind === "fail" && <p className={err}>카카오 정보를 가져오지 못했습니다. 직접 입력해 주세요.</p>}</div>
-        {/* 12-04 대표 "채널 친구 모으기 다 함께": 글로 쓰기 어려우면 카톡 채널 채팅으로 바로(채널 추가가 함께 뜬다) */}
-        <a href="https://pf.kakao.com/_JxntWX/chat" target="_blank" rel="noopener" data-gtm-cta="contact_kakao_chat" className="mt-3 inline-flex items-center gap-1.5 text-[15px] font-bold text-[#15171c] underline underline-offset-4">카톡 채팅으로 문의</a>
+        {/* 12-04 대표 "다른 데도 이렇게 하냐, 어설프다": 카톡 채팅 링크는 폼 밖 연락처 목록(메일, 전화, 카카오톡)으로 옮기고, 소셜 간편 입력 화면처럼 "또는 직접 입력" 구분선을 둔다 */}
+        <p aria-hidden className="mt-6 flex items-center gap-3 text-[13px] font-semibold text-[#8a94a6] before:h-px before:flex-1 before:bg-[#8a94a6]/30 after:h-px after:flex-1 after:bg-[#8a94a6]/30">또는 직접 입력</p>
       </div>
       <div className="grid gap-7 md:grid-cols-2 md:gap-6">
         <div className="min-w-0">
@@ -364,7 +364,7 @@ export function ContactForm({ compact = false }: { compact?: boolean } = {}) {
           <ul className="mt-2 space-y-1">
             <li>수집 항목: 이름, 휴대폰 번호, 홈페이지 주소(선택), 문의 내용(선택), 이메일(선택), 유입 경로(접속 페이지 주소, 이전 페이지 주소)</li>
             <li>이용 목적: 상담 신청 확인 및 회신</li>
-            <li>보관 기간: 상담 종료일부터 1년</li>
+            <li>보관 기간: 상담 종료일부터 3년</li>
             <li>동의를 거부할 수 있으며 거부 시 신청이 제한됩니다.</li>
           </ul>
         </details>

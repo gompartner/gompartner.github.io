@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { ArrowUpRight, Check, Mail, Phone } from "lucide-react";
+import { ArrowUpRight, Check, Mail, MessageCircle, Phone } from "lucide-react";
 import { NavLink } from "@/components/classic/NavLink";
 import { ContactForm } from "@/components/classic/contact/ContactForm";
 import { NearImage } from "@/components/classic/NearImage";
@@ -192,7 +192,7 @@ function Services() {
 
 // 12-03 대표 "메인에 제작을 보여야 하면 랜딩하고 수묵, 회사소개": 만든 홈페이지 세 개를 실제 화면으로
 const made = [
-  { name: "회사 소개 홈페이지", kind: "기업 홈페이지", href: "/company/", img: "/images/works/company-pc.jpg", alt: "회사 소개 홈페이지 첫 화면" },
+  { name: "회사 소개 홈페이지", kind: "기업 홈페이지", href: "/company/", img: "/images/works/company-pc.jpg?v=1204", alt: "회사 소개 홈페이지 첫 화면" },
   { name: "랜딩페이지", kind: "랜딩페이지", href: "/trend", img: "/images/works/landing-pc.jpg", alt: "Build, Run, Care 랜딩페이지 첫 화면" },
   { name: "수묵화 홈페이지", kind: "매장 홈페이지", href: "/k-sumuk/", img: "/images/works/sumuk2-pc.jpg", alt: "현판에 붓으로 상호가 써지는 수묵화 홈페이지 첫 화면", wide: true },
 ];
@@ -367,6 +367,14 @@ function Apply() {
                   <Phone size={18} />
                 </span>
                 {profile.phone}
+              </a>
+            </li>
+            <li>
+              <a href={profile.kakaoChat} target="_blank" rel="noopener" data-gtm-cta="contact_kakao_chat" className="inline-flex min-h-11 items-center gap-3 text-[17px] font-bold text-white hover:text-[#7aa7ff]">
+                <span aria-hidden className="grid h-10 w-10 place-items-center rounded-full bg-[#FEE500] text-[#191919]">
+                  <MessageCircle size={18} fill="#191919" />
+                </span>
+                카카오톡 채팅 상담
               </a>
             </li>
           </ul>

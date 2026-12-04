@@ -5,7 +5,7 @@ import { PageHead, wrap } from "@/components/classic/ui";
 import { SupportTabs } from "@/components/classic/support/SupportTabs";
 import { LdScript } from "@/components/seo/JsonLd";
 import { profile } from "@/data/classic/profile";
-import { Mail, Phone } from "lucide-react";
+import { Mail, MessageCircle, Phone } from "lucide-react";
 import { breadcrumbLd, pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
@@ -45,6 +45,14 @@ export default function ClassicContactPage() {
                 <Phone size={18} />
               </span>
               {profile.phone}
+            </a>
+          </li>
+          <li>
+            <a href={profile.kakaoChat} target="_blank" rel="noopener" data-gtm-cta="contact_kakao_chat" className="inline-flex min-h-11 items-center gap-3 text-[17px] font-bold text-white hover:text-[#7aa7ff]">
+              <span aria-hidden className="grid h-10 w-10 place-items-center rounded-full bg-[#FEE500] text-[#191919]">
+                <MessageCircle size={18} fill="#191919" />
+              </span>
+              카카오톡 채팅 상담
             </a>
           </li>
         </ul>

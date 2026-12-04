@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { WorksWindow } from "@/components/classic/WorksWindow";
+import { HeroSide, HeroSnow } from "@/components/classic/HeroSide";
 import { BuildGate } from "@/components/classic/BuildGate";
 import { cssMin } from "@/lib/cssMin";
 
@@ -107,6 +107,7 @@ export function HeroBuild() {
       {/* overflow-clip: hidden이면 날아오는 부품 때문에 구역 안쪽이 스크롤되어 화면이 잠깐 밀린다 */}
       <section aria-labelledby="c-hero" className="relative isolate overflow-clip bg-[#0b0d12] text-white">
         <style>{cssMin(css)}</style>
+        <HeroSnow />
         {/* 바탕: 모눈과 큰 원호 */}
         <div aria-hidden className="gp-fade absolute inset-0 -z-10 bg-[linear-gradient(rgba(122,167,255,.06)_1px,transparent_1px),linear-gradient(90deg,rgba(122,167,255,.06)_1px,transparent_1px)] bg-[size:48px_48px]" style={at(0)} />
         <svg aria-hidden viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 -z-10 h-full w-full" fill="none" strokeLinecap="round">
@@ -169,10 +170,8 @@ export function HeroBuild() {
             </p>
           </div>
 
-          {/* 오른쪽: 제작 사례를 PC와 휴대폰 두 기기로(12-04 대표 "틀을 바꾸고 싶다", 3D 마을은 /3d로) */}
-          <div className="gp-fade relative order-4 mt-10 lg:order-none lg:mt-0" style={at(0.3)}>
-            <WorksWindow />
-          </div>
+          {/* 오른쪽: 시즌(12-01~12-25)에는 트리, 평소에는 제작 사례 PC와 휴대폰 두 기기(HeroSide) */}
+          <HeroSide style={at(0.3)} />
         </div>
       </section>
     </BuildGate>

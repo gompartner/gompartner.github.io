@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 
 // 12-04 메인 첫 화면 오른쪽(대표 "트리 대신 제작 사례", "자동으로 바뀌는 거 컨트롤", "틀을 PC와 휴대폰 두 기기로"):
@@ -23,11 +23,20 @@ export function WorksWindow() {
     return () => clearInterval(id);
   }, [play, hover]);
   const go = (n: number) => { setI((n + works.length) % works.length); setPlay(false); };
+  // 휴대폰에서 기기 화면을 좌우로 밀어 넘긴다(12-04 대표 "모바일에서 좌우 슬라이드가 안 돼"). 민 뒤에는 링크로 넘어가지 않게 막는다
+  const touch = useRef<{ x: number; y: number; moved: boolean } | null>(null);
+  const onTouchStart = (e: React.TouchEvent) => { const t = e.touches[0]; touch.current = { x: t.clientX, y: t.clientY, moved: false }; };
+  const onTouchEnd = (e: React.TouchEvent) => {
+    const s0 = touch.current; if (!s0) return;
+    const t = e.changedTouches[0], dx = t.clientX - s0.x, dy = t.clientY - s0.y;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) { s0.moved = true; go(i + (dx < 0 ? 1 : -1)); }
+  };
+  const onClick = (e: React.MouseEvent) => { if (touch.current?.moved) { e.preventDefault(); touch.current = null; } };
   const w = works[i];
   const btn = "grid h-9 w-9 place-items-center rounded-full border border-white/15 text-white/80 transition-colors hover:border-white/40 hover:text-white";
   return (
     <div onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} onFocus={() => setHover(true)} onBlur={() => setHover(false)}>
-      <a href={w.href} {...(w.href.startsWith("http") ? { target: "_blank", rel: "noopener" } : {})} aria-label={`${w.full} 보기`} className="group relative block pb-[6%] pr-[9%]">
+      <a href={w.href} {...(w.href.startsWith("http") ? { target: "_blank", rel: "noopener" } : {})} aria-label={`${w.full} 보기`} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} onClick={onClick} className="group relative block touch-pan-y pb-[6%] pr-[9%]">
         {/* 모니터 */}
         <span className="block rounded-[14px] border border-white/10 bg-[#161a23] p-[1.6%] shadow-[0_30px_70px_-20px_rgba(0,0,0,.7)]">
           <span className="relative block aspect-[16/10] overflow-hidden rounded-[6px] bg-[#0f131b]">

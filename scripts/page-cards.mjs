@@ -26,11 +26,13 @@ const key = (p) => p.replace(/^\/|\/$/g, "").replaceAll("/", "--") || "home";
 //  dx, dy 는 시작점을 옮기는 값, up 은 sel 에서 몇 단계 위 요소를 쓸지, wait 는 화면이 다 그려질 때까지 기다리는 시간(ms).
 //  sel 없이 from 만 주면 그 주소(정적 3D 화면)를 띠 비율의 창으로 열어 화면 전체를 찍는다(3D가 창 크기에 맞춰 다시 잡힌다)
 const FEATURES = {
-  "/": { file: `${root}public/og-image.png`, title: "Build, Run, Care.", ice: "Build, Run, Care.", sub: "홈페이지, 앱 제작과 유지보수", shot: { vw: 1440, sel: 'iframe[title^="3D 시스템"]', cw: 590, dy: 64, wait: 9000 } },
+  // 12-04 메인 오른쪽이 3D 마을에서 제작 사례 기기 화면(3D 견적, 거래장부, 사이트 지킴이)으로 바뀌어 그 화면을 찍는다. 시즌 장면이 걸려 있어도 평소 화면으로(?season=off)
+  "/": { file: `${root}public/og-image.png`, title: "Build, Run, Care.", ice: "Build, Run, Care.", sub: "홈페이지, 앱 제작과 유지보수", shot: { from: "/?season=off", vw: 1440, sel: 'a[aria-label="3D 거실 상담 화면 보기"]', cw: 590, dy: 0, wait: 3500 } },
   "/make": { label: "BUILD", accent: "build", title: "홈페이지, 앱 제작", sub: "종류별 화면과 금액, 제작 기간", shot: { vw: 1280, sel: "#mk-panel", cw: 892, dx: -16, dy: 196 } },
   "/3d": { label: "3D WEB", title: "3D 홈페이지 제작", ice: "3D", sub: "브랜드 3D 홈페이지부터 3D 견적까지", shot: { from: "/3d/sofa/?embed=1", vw: 1140, wait: 7000 } },
   "/maintenance": { label: "CARE", accent: "care", title: "홈페이지 유지보수", sub: "수정, 업체 변경, 월 유지관리", shot: { vw: 1280, sel: '[role=tablist][aria-label="상황"]', cw: 1264, dx: -16, dy: -20 } },
-  "/works": { label: "CATALOG", title: "업종별 화면 카탈로그", sub: "홈페이지, 랜딩페이지, 앱, 키오스크, 3D 웹", shot: { vw: 1280, sel: "main article", cw: 1264, dx: -16, dy: -16 } },
+  // 12-04 카탈로그가 아니라 운영 중인 작업 사례 판이라 이름을 맞췄다
+  "/works": { label: "WORKS", title: "작업 사례", sub: "운영 중인 홈페이지와 업무 시스템", shot: { vw: 1280, sel: "#jangbu", cw: 1248, dx: 0, dy: 0 } },
   "/knowledge": { label: "WIKI", title: "위키", sub: "홈페이지 기획, 제작, 운영 문서", shot: { vw: 1280, sel: "main input[type=search]", up: 2, cw: 1264, dx: -16, dy: -20 } },
   "/story": { label: "ABOUT", title: "회사소개", sub: "만들고, 운영하고, 관리해 드립니다", shot: { vw: 1280, sel: "main ul.grid", cw: 1264, dx: -16, dy: -60 } },
   "/contact": { label: "CONTACT", title: "상담 신청", ice: "상담", sub: "검토 후 견적서로 회신합니다", shot: { vw: 1280, sel: 'section[aria-labelledby="contact-form"]', cw: 960, center: true, dy: -20 } },
