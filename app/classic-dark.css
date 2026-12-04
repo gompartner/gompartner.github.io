@@ -124,6 +124,8 @@ html.gp-dark .cl .text-\[\#0c43b7\]:not(.keep-light *:not(.use-dark):not(.use-da
 html.gp-dark .cl .text-\[\#0d652d\]:not(.keep-light *:not(.use-dark):not(.use-dark *)):not(.cl > footer *) { color: #36e275; }
 html.gp-dark .cl .text-\[\#1552cc\]:not(.keep-light *:not(.use-dark):not(.use-dark *)):not(.cl > footer *) { color: #5183e6; }
 html.gp-dark .cl .text-\[\#188038\]:not(.keep-light *:not(.use-dark):not(.use-dark *)):not(.cl > footer *) { color: #3edb6e; }
+html.gp-dark .cl .text-\[\#191919\]:not(.keep-light *:not(.use-dark):not(.use-dark *)):not(.cl > footer *),
+html.gp-dark .cl .text-\[\#404040\]:not(.keep-light *:not(.use-dark):not(.use-dark *)):not(.cl > footer *) { color: #8c8c8c; }
 html.gp-dark .cl .text-\[\#1a0dab\]:not(.keep-light *:not(.use-dark):not(.use-dark *)):not(.cl > footer *) { color: #877eed; }
 html.gp-dark .cl .text-\[\#1b6b2d\]:not(.keep-light *:not(.use-dark):not(.use-dark *)):not(.cl > footer *) { color: #48d167; }
 html.gp-dark .cl .text-\[\#1b7a3e\]:not(.keep-light *:not(.use-dark):not(.use-dark *)):not(.cl > footer *) { color: #43d579; }
@@ -139,7 +141,6 @@ html.gp-dark .cl .text-\[\#3a404b\]:not(.keep-light *:not(.use-dark):not(.use-da
 html.gp-dark .cl .text-\[\#3b4350\]:not(.keep-light *:not(.use-dark):not(.use-dark *)):not(.cl > footer *) { color: #7b889e; }
 html.gp-dark .cl .text-\[\#3c4043\]:not(.keep-light *:not(.use-dark):not(.use-dark *)):not(.cl > footer *) { color: #868d93; }
 html.gp-dark .cl .text-\[\#3c64f0\]:not(.keep-light *:not(.use-dark):not(.use-dark *)):not(.cl > footer *) { color: #6381e9; }
-html.gp-dark .cl .text-\[\#404040\]:not(.keep-light *:not(.use-dark):not(.use-dark *)):not(.cl > footer *) { color: #8c8c8c; }
 html.gp-dark .cl .text-\[\#4b5563\]:not(.keep-light *:not(.use-dark):not(.use-dark *)):not(.cl > footer *) { color: #7c8a9c; }
 html.gp-dark .cl .text-\[\#4d5156\]:not(.keep-light *:not(.use-dark):not(.use-dark *)):not(.cl > footer *) { color: #868c93; }
 html.gp-dark .cl .text-\[\#8a4b08\]:not(.keep-light *:not(.use-dark):not(.use-dark *)):not(.cl > footer *) { color: #e28f36; }

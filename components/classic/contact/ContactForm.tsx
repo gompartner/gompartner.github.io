@@ -109,8 +109,9 @@ export function ContactForm({ compact = false }: { compact?: boolean } = {}) {
     if (compact) document.getElementById("cc-name")?.scrollIntoView({ block: "center" });
     fetch(`${KAKAO_API}/token`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ code, path: compact ? "/" : "/contact" }) })
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-      .then((d: { name?: string; email?: string; channel?: boolean }) => {
+      .then((d: { name?: string; phone?: string; email?: string; channel?: boolean }) => {
         if (d.name) setName((n) => n || d.name || "");
+        if (d.phone) setPhone((v) => v || d.phone || ""); // 12-04 카카오 전화번호(동의항목 승인 뒤부터 온다)
         if (d.email) setEmail((v) => v || d.email || "");
         setKakao({ kind: "done", channel: !!d.channel });
       })

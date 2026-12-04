@@ -18,6 +18,7 @@ const all = process.argv.includes("--all");
 const only = process.argv.includes("--only") ? process.argv[process.argv.indexOf("--only") + 1] : "";
 const one = process.argv.includes("--page") ? process.argv[process.argv.indexOf("--page") + 1] : "";
 const OUT = `${root}public/og/page`;
+const WITH_SHOT = false;
 mkdirSync(OUT, { recursive: true });
 const key = (p) => p.replace(/^\/|\/$/g, "").replaceAll("/", "--") || "home";
 
@@ -27,7 +28,7 @@ const key = (p) => p.replace(/^\/|\/$/g, "").replaceAll("/", "--") || "home";
 //  sel 없이 from 만 주면 그 주소(정적 3D 화면)를 띠 비율의 창으로 열어 화면 전체를 찍는다(3D가 창 크기에 맞춰 다시 잡힌다)
 const FEATURES = {
   // 12-04 메인 오른쪽이 3D 마을에서 제작 사례 기기 화면(3D 견적, 거래장부, 사이트 지킴이)으로 바뀌어 그 화면을 찍는다. 시즌 장면이 걸려 있어도 평소 화면으로(?season=off)
-  "/": { file: `${root}public/og-image.png`, title: "Build, Run, Care.", ice: "Build, Run, Care.", sub: "홈페이지, 앱 제작과 유지보수", shot: { from: "/?season=off", vw: 1440, sel: 'a[aria-label="3D 거실 상담 화면 보기"]', cw: 590, dy: 0, wait: 3500 } },
+  "/": { file: `${root}public/og-image.png`, title: "Build. Run. Care.", ice: "Build. Run. Care.", sub: "홈페이지, 앱 제작과 유지보수", shot: { from: "/?season=off", vw: 1440, sel: 'a[aria-label="3D 거실 상담 화면 보기"]', cw: 590, dy: 0, wait: 3500 } },
   "/make": { label: "BUILD", accent: "build", title: "홈페이지, 앱 제작", sub: "종류별 화면과 금액, 제작 기간", shot: { vw: 1280, sel: "#mk-panel", cw: 892, dx: -16, dy: 196 } },
   "/3d": { label: "3D WEB", title: "3D 홈페이지 제작", ice: "3D", sub: "브랜드 3D 홈페이지부터 3D 견적까지", shot: { from: "/3d/sofa/?embed=1", vw: 1140, wait: 7000 } },
   "/maintenance": { label: "CARE", accent: "care", title: "홈페이지 유지보수", sub: "수정, 업체 변경, 월 유지관리", shot: { vw: 1280, sel: '[role=tablist][aria-label="상황"]', cw: 1264, dx: -16, dy: -20 } },
@@ -89,6 +90,15 @@ try {
   for (const [path, f] of Object.entries(FEATURES)) {
     const file = f.file ?? `${OUT}/${key(path)}.jpg`;
     if (!want(path, file)) continue;
+    // 12-04 대표 "사이트 이미지는 넣을 필요 없어 보여": 주요 페이지도 화면 없이 꼬리표, 제목, 한 줄만(제목 카드). shot 설정은 다시 쓸 때를 위해 남겨 둔다
+    if (!WITH_SHOT) {
+      await page.setViewportSize({ width: W, height: H });
+      const { shot: _s, file: _f, ...card } = f;
+      const fit = await drawCard(page, card, file);
+      made++;
+      console.log(path, "|", f.title.replace("\n", " "), "|", `${fit.size}px`);
+      continue;
+    }
     const s = f.shot;
     let data;
     if (!s.sel) {
@@ -146,7 +156,8 @@ try {
   }
 
   // 3. 정적 3D 화면
-  for (const [path, out] of SCREENS) {
+  // --no-screens: 정적 3D 화면 그림은 건드리지 않는다(12-04 카드 틀만 바꿀 때)
+  for (const [path, out] of process.argv.includes("--no-screens") ? [] : SCREENS) {
     const file = `${root}${out}`;
     if (!want(path, file)) continue;
     await open(path, W, H, 7000);

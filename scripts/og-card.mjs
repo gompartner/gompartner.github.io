@@ -48,11 +48,21 @@ export function breakTitle(title) {
 
 /** 제목: ice 는 얼음색으로 칠할 앞부분(안 주면 첫 낱말). 줄을 직접 나누려면 title 에 \n */
 function titleHtml(title, ice) {
-  const sp = title.search(/[ \n]/);
-  const head = ice && title.startsWith(ice) ? ice : sp > 0 ? title.slice(0, sp) : title;
   const br = (t) => esc(t).replace(/\n/g, "<br>");
-  return `<span class="ice">${br(head)}</span>${br(title.slice(head.length))}`;
+  if (ice && title.startsWith(ice)) return `<span class="ice">${br(ice)}</span>${br(title.slice(ice.length))}`;
+  // 12-04 애플 광고식: 색은 마지막 낱말에(신제품 이름에 색을 주듯)
+  // 끝이 "(2026)" 같은 괄호면 그 앞 낱말에 색을 준다
+  const tail = title.match(/\s+\([^)]*\)$/)?.[0] ?? "";
+  if (tail) {
+    const body = title.slice(0, -tail.length), k = Math.max(body.lastIndexOf(" "), body.lastIndexOf("\n"));
+    return `${br(body.slice(0, k + 1))}<span class="ice">${br(body.slice(k + 1))}</span>${br(tail)}`;
+  }
+  const sp = Math.max(title.lastIndexOf(" "), title.lastIndexOf("\n"));
+  return sp > 0 ? `${br(title.slice(0, sp + 1))}<span class="ice">${br(title.slice(sp + 1))}</span>` : `<span class="ice">${br(title)}</span>`;
 }
+// 꼬리표(분류)에 따라 제목 색: 제작 파랑, 유지보수 노랑, 위키 청록, 나머지 파랑에서 분홍
+const GRAD = { BUILD: "linear-gradient(90deg,#4f8cff,#8a7dff)", CARE: "linear-gradient(90deg,#ffd34d,#ff9f43)", WIKI: "linear-gradient(90deg,#5ee7df,#4f8cff)" };
+const gradOf = (label) => GRAD[String(label || "").split(" ")[0]] || "linear-gradient(90deg,#4f8cff,#a68bff 50%,#ff7ab6)";
 
 /**
  * 카드 한 장의 HTML.
@@ -68,26 +78,16 @@ export function cardHtml({ label, title, ice, sub, accent, shot }) {
 @font-face { font-family: P; src: url(data:font/woff2;base64,${font}) format("woff2"); font-weight: 100 900; }
 * { margin: 0; box-sizing: border-box; }
 html, body { width: ${W}px; height: ${H}px; overflow: hidden; }
-body { background-color: #0b0d12; font-family: P, sans-serif; color: #fff; position: relative; font-feature-settings: "calt" 0; -webkit-font-smoothing: antialiased; text-align: center;
-  background-image: linear-gradient(rgba(122,167,255,.065) 1px, transparent 1px), linear-gradient(90deg, rgba(122,167,255,.065) 1px, transparent 1px); background-size: 48px 48px; background-position: 24px 27px; }
-/* 메인 첫 화면의 옅은 원호. 가운데 정렬에 맞춰 카드 가운데를 중심으로 둔다 */
-.arc { position: absolute; left: 50%; top: 50%; border: 1.5px solid rgba(122,167,255,.12); border-radius: 50%; transform: translate(-50%, -50%); }
-.a1 { width: 820px; height: 820px; }
-.a2 { width: 1260px; height: 1260px; border-color: rgba(122,167,255,.08); }
-.logo { position: absolute; left: 0; right: 0; top: ${win ? 28 : 46}px; display: flex; align-items: center; justify-content: center; gap: ${win ? 11 : 13}px; font-size: ${win ? 27 : 32}px; font-weight: 800; letter-spacing: -0.04em; }
-.logo img { width: ${win ? 40 : 48}px; height: ${win ? 40 : 48}px; border-radius: 50%; object-fit: cover; }
-.block { position: absolute; left: ${left}px; width: ${SAFE}px; top: ${win ? 78 : 112}px; ${win ? "height: 204px" : "bottom: 84px"}; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.eb { display: flex; align-items: center; justify-content: center; gap: 14px; font-size: ${win ? 21 : 25}px; font-weight: 700; letter-spacing: 0.16em; color: #7aa7ff; white-space: nowrap; }
-.eb span:first-of-type { margin-right: -0.16em; }
-.eb .ln { width: 30px; height: 2px; background: currentColor; }
-.eb .dot { width: 14px; height: 14px; border-radius: 4px; }
-.eb .sl { font-style: normal; color: rgba(255,255,255,.34); letter-spacing: 0; }
-.eb .ko { letter-spacing: 0.01em; }
-h1 { max-width: ${SAFE}px; margin-top: ${win ? 12 : 18}px; font-weight: 800; line-height: 1.2; letter-spacing: -0.05em; word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; }
-h1.en { line-height: 1.06; letter-spacing: -0.055em; }
-.ice { background-image: linear-gradient(112deg, #ffffff 0%, #d5e4ff 30%, #8db4ff 52%, #e8f1ff 74%, #ffffff 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-box-decoration-break: clone; box-decoration-break: clone; padding-bottom: 0.08em; }
-.sub { max-width: ${SAFE}px; margin-top: ${win ? 12 : 18}px; font-weight: 600; line-height: 1.36; letter-spacing: -0.035em; color: #c9ced6; white-space: nowrap; }
-.site { position: absolute; left: 0; right: 0; bottom: 40px; font-size: 22px; font-weight: 600; letter-spacing: 0.02em; color: #8b93a1; }
+/* 12-04 대표 "애플 광고처럼", "곰 로고 빼고 곰파트너 글자만": 순검정, 크고 굵은 제목 한 줄, 마지막 낱말에만 색 그라데이션, 회색 설명 한 줄, 아래 가운데 작은 "곰파트너".
+   꼬리표, 액자, 무늬, 로고 그림은 쓰지 않는다(분류는 제목 색으로만) */
+body { background: #000; font-family: P, sans-serif; color: #f5f5f7; position: relative; font-feature-settings: "calt" 0; -webkit-font-smoothing: antialiased; text-align: center; }
+.arc, .logo, .eb { display: none; }
+.block { position: absolute; left: ${left}px; width: ${SAFE}px; top: ${win ? 78 : 70}px; ${win ? "height: 204px" : "bottom: 100px"}; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+h1 { max-width: ${SAFE}px; font-weight: 700; line-height: 1.12; letter-spacing: -0.045em; word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; }
+h1.en { line-height: 1.04; letter-spacing: -0.05em; }
+.ice { background-image: var(--g); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-box-decoration-break: clone; box-decoration-break: clone; padding-bottom: 0.08em; }
+.sub { max-width: ${SAFE}px; margin-top: 22px; font-weight: 500; line-height: 1.36; letter-spacing: -0.02em; color: #86868b; white-space: nowrap; }
+.site { position: absolute; left: 0; right: 0; bottom: 40px; font-size: 24px; font-weight: 600; letter-spacing: -0.02em; color: #86868b; }
 /* 화면: 메인의 3D 창과 같은 창틀. 가운데에 두고 아래는 카드 밖으로 이어진다 */
 .win { position: absolute; left: ${(W - SHOT.w - 3) / 2}px; top: 292px; width: ${SHOT.w + 3}px; height: ${SHOT.h + 39}px; border-radius: 18px; border: 1.5px solid rgba(122,167,255,.6); background: #121722; overflow: hidden; box-shadow: 0 24px 80px rgba(0,0,0,.55); text-align: left; }
 .bar { height: 36px; display: flex; align-items: center; gap: 8px; padding: 0 16px; border-bottom: 1px solid rgba(255,255,255,.1); background: #121722; }
@@ -97,8 +97,8 @@ h1.en { line-height: 1.06; letter-spacing: -0.055em; }
 </style></head><body>
 <div class="arc a2"></div><div class="arc a1"></div>
 <div class="logo"><img alt="" src="data:image/webp;base64,${avatar}">곰파트너</div>
-<div class="block">${label ? `<p class="eb">${labelHtml(label, accent)}</p>` : ""}<h1${/^[\x20-\x7e\n]+$/.test(title) ? ' class="en"' : ""}>${titleHtml(title, ice)}</h1>${sub ? `<p class="sub">${esc(sub)}</p>` : ""}</div>
-${win ? `<div class="win"><div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><b>${esc(shot.url)}</b></div><img alt="" src="${img}"></div>` : `<p class="site">gompartner.co.kr</p>`}
+<div class="block" style="--g:${gradOf(label)}">${label ? `<p class="eb">${labelHtml(label, accent)}</p>` : ""}<h1${/^[\x20-\x7e\n]+$/.test(title) ? ' class="en"' : ""}>${titleHtml(title, ice)}</h1>${sub ? `<p class="sub">${esc(sub)}</p>` : ""}</div>
+${win ? `<div class="win"><div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><b>${esc(shot.url)}</b></div><img alt="" src="${img}"></div>` : `<p class="site">곰파트너</p>`}
 </body></html>`;
 }
 
