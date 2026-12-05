@@ -1,7 +1,8 @@
 "use client";
 
+import { PortalShot } from "@/components/classic/care/PortalShot";
 import { Fragment, useState, type ReactNode } from "react";
-import { ArrowUpRight, Check, FileText } from "lucide-react";
+import { Activity, ArrowUpRight, CalendarClock, Check, FileText, MessageSquareText } from "lucide-react";
 import { BoardClose, BoardShell } from "@/components/classic/board/ui";
 import { maintenanceServices, maintenanceSteps, replyTerm } from "@/data/classic/maintenance";
 
@@ -48,6 +49,7 @@ export function CareBoard({ children }: { children?: ReactNode }) {
           </button>
         </form>
       </div>
+      <Portal />
       <p className="mt-14 text-[15px] font-bold text-[#7aa7ff] md:mt-20">다른 상황별 작업과 금액</p>
       <div role="tablist" aria-label="상황" className="mt-4 grid gap-3 lg:grid-cols-3">
         {cases.map((x, i) => (
@@ -82,9 +84,66 @@ export function CareBoard({ children }: { children?: ReactNode }) {
 
       <Panel k={k} s={s} id="cr-panel" key={on} className="mt-4 hidden gap-4 lg:grid lg:grid-cols-[1.1fr_1fr]" />
       <p className="mt-4 text-[14px] text-[#8a94a6]">금액은 부가세 별도입니다.</p>
+      <Monthly />
       {children}
       <BoardClose text="여기에 없는 상황이어도 괜찮습니다. 지금 겪는 일을 한 줄만 남겨 주세요." />
     </BoardShell>
+  );
+}
+
+// 12-05 대표 "인수 점검 보고서 말고 이제 관리 도구 제공하잖아", "모든 페이지가 최선인가": 유지보수 판에 맡긴 뒤 무엇을 보게 되는지가 그림으로 없었다.
+// 월 유지관리 고객에게 주는 고객 화면(my.gompartner.co.kr)을 실제 화면으로 보인다. 그림은 실제 화면 파일에 예시 자료를 넣어 찍은 것(scripts/company-portal-shot.mjs)
+const portalPoints = [
+  { icon: Activity, title: "사이트 상태", body: "이번 달 장애 시간과 첫 화면 로딩 시간을 확인합니다" },
+  { icon: CalendarClock, title: "만료일", body: "도메인과 SSL 인증서의 남은 기간을 확인합니다" },
+  { icon: MessageSquareText, title: "수정 요청", body: "채팅으로 요청하고 처리 현황을 확인합니다" },
+  { icon: FileText, title: "월간 점검 보고서", body: "매월 1일에 전월 보고서가 등록됩니다" },
+];
+function Portal() {
+  return (
+    <section aria-labelledby="cr-portal" className="mt-14 grid items-center gap-9 md:mt-20 lg:grid-cols-[1fr_1.2fr] lg:gap-12">
+      <div>
+        <p className="text-[15px] font-bold text-[#7aa7ff]">월 유지관리 고객 화면</p>
+        <h2 id="cr-portal" className="mt-3 break-keep text-[30px] font-[800] leading-[1.22] tracking-[-0.05em] md:text-[42px]">맡기신 홈페이지의 상태를<br />직접 확인하실 수 있습니다</h2>
+        <ul role="list" className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+          {portalPoints.map(({ icon: Icon, title, body }) => (
+            <li key={title} className="grid grid-cols-[44px_1fr] gap-3.5">
+              <span aria-hidden className="grid h-11 w-11 place-items-center rounded-[13px] bg-white text-[#0b0d12]"><Icon size={21} /></span>
+              <span>
+                <span className="block text-[18px] font-[800] tracking-[-0.02em]">{title}</span>
+                <span className="mt-0.5 block break-keep text-[15px] leading-[1.6] text-[#aab2bf]">{body}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <PortalShot />
+    </section>
+  );
+}
+
+/** 월 유지관리에 들어가는 작업(자료는 유지보수 자료의 유지관리 칸 그대로) */
+function Monthly() {
+  const m = svc("monthly");
+  return (
+    <section aria-labelledby="cr-monthly" className="mt-14 md:mt-20">
+      <h2 id="cr-monthly" className="break-keep text-[30px] font-[800] leading-[1.22] tracking-[-0.05em] md:text-[42px]">월 유지관리에 포함되는 작업</h2>
+      <ul role="list" className="mt-7 grid gap-3.5 md:grid-cols-3">
+        {m.blocks.map((b, i) => (
+          <li key={b.label} className={`rounded-[24px] p-6 md:p-7 ${i === 1 ? "bg-white text-[#0b0d12]" : "border border-white/12 bg-[#121722]"}`}>
+            <h3 className="text-[21px] font-[800] tracking-[-0.03em]">{b.label}</h3>
+            <ul role="list" className="mt-4 space-y-2.5">
+              {b.items.map((t) => (
+                <li key={t} className="flex items-start gap-2 break-keep text-[16px] leading-[1.5]">
+                  <Check aria-hidden size={17} strokeWidth={3} className={`mt-0.5 shrink-0 ${i === 1 ? "text-[#256ef4]" : "text-[#7aa7ff]"}`} />
+                  {t}
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -99,7 +158,7 @@ function Panel({ k, s, id, className }: { k: (typeof cases)[number]; s: ReturnTy
         <p className="mt-3 break-keep text-[16px] text-white md:text-[17px]">{k.note}</p>
         <p className="mt-9 inline-flex items-center gap-2.5 rounded-full bg-[#081a4a]/25 px-4 py-2.5 text-[15px] font-bold md:text-[16px]">
           <FileText aria-hidden size={17} />
-          끝나면 {s.report.name}를 드립니다
+          {s.id === "monthly" ? `${s.report.name}를 매월 고객 화면에 등록합니다` : `끝나면 ${s.report.name}를 드립니다`}
         </p>
       </div>
       <div className="bd-in rounded-[28px] border border-white/12 bg-[#121722] p-7 md:p-10" style={{ "--d": "0.06s" } as React.CSSProperties}>

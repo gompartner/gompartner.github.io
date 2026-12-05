@@ -19,7 +19,6 @@ export const viewport: Viewport = { themeColor: "#0b0d12" };
 const pages = [
   { href: "/", label: "첫 화면", en: "HOME" },
   { href: "/make", label: "제작", en: "BUILD" },
-  { href: "/3d", label: "3D 웹", en: "3D WEB" },
   { href: "/maintenance", label: "유지보수", en: "CARE" },
   { href: "/works", label: "작업 사례", en: "WORKS" },
   { href: "/knowledge", label: "위키", en: "WIKI" },

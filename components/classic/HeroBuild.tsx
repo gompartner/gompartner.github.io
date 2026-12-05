@@ -89,7 +89,7 @@ const at = (d: number): V => ({ "--d": `${d.toFixed(3)}s` });
 // 아래 칸도 이 세 낱말 순서(만듭니다 > 운영합니다 > 돌봅니다)를 따른다
 const lines = ["Build,", "Run, Care."];
 const ko = "만들고, 운영하고, 관리해 드립니다.";
-const sub = "홈페이지부터 앱까지 만들고 오픈 뒤 유지보수도 맡아 드립니다.";
+// 12-05 대표 "우린 설명이 너무 많아": 제목 아래 설명 줄을 뺐다
 
 // 큰 글자를 나누는 면(비스듬한 조각 다섯 장). 위쪽 x와 아래쪽 x(위쪽보다 18 왼쪽)로 자른다. 빛줄기도 이 경계를 따라 그어진다
 const CUT = [22, 41, 63, 82];
@@ -159,15 +159,6 @@ export function HeroBuild() {
               {ko}
             </h1>
             <span aria-hidden className="gp-line order-3 mt-5 hidden h-px w-16 bg-[#7aa7ff] lg:block" style={at(1.6)} />
-            <p className="order-5 mt-9 max-w-[480px] break-keep text-[16px] leading-[1.8] text-[#aab2bf] md:text-[18px] lg:mt-5">
-              {sub.split(" ").map((w, i) => (
-                <span key={i}>
-                  <span className="gp-word" style={at(1.6 + i * 0.015)}>
-                    {w}
-                  </span>{" "}
-                </span>
-              ))}
-            </p>
           </div>
 
           {/* 오른쪽: 시즌(12-01~12-25)에는 트리, 평소에는 제작 사례 PC와 휴대폰 두 기기(HeroSide) */}

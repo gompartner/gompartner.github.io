@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { asm } from "@/components/classic/assembleState";
-import { clear, pieceCss, pieces, rnd, slices } from "@/components/classic/assembleParts";
+import { clear, kindMove, kindSlices, pieceCss, pieces, rnd, slices, type Kind } from "@/components/classic/assembleParts";
 import { cssMin } from "@/lib/cssMin";
 
 // 메인 첫 화면 아래 칸의 조립. 사용자와 여러 번 고치며 정한 것:
@@ -31,6 +31,9 @@ const css = `${pieceCss}
   transform: translate(calc(var(--px) * (1 - var(--q))), calc(var(--py) * (1 - var(--q)))) rotate(calc(var(--pr) * (1 - var(--q)))) scale(calc(var(--ps) + (1 - var(--ps)) * var(--q)));
   will-change: transform, opacity;
 }
+.asm-draw, .asm-pop { --q: clamp(0, calc((var(--asm-p) - var(--s, 0)) / var(--w, 1)), 1); }
+[data-asm] .asm-draw { stroke-dasharray: 1 1; stroke-dashoffset: calc(1 - var(--q)); }
+[data-asm] .asm-pop { transform-box: fill-box; transform-origin: center; transform: scale(var(--q)); opacity: clamp(0, calc(var(--q) * 3), 1); }
 `;
 
 const VARS = ["--px", "--py", "--pr", "--ps", "--s", "--w"];
@@ -56,6 +59,8 @@ export function Assemble({ children }: { children: ReactNode }) {
       // 카드 바탕: 감싸는 요소(li) 안에 바탕색 있는 카드가 하나 들어 있는 경우
       const face = first && el.children.length === 1 && clear(getComputedStyle(el).backgroundColor) && !clear(getComputedStyle(first).backgroundColor) ? first : null;
       const undo: (() => void)[] = [];
+      // 서비스 판처럼 성격이 정해진 부품은 그 결대로 맞물린다(assembleParts의 kindSlices)
+      const kind = el.dataset.kind as Kind | undefined;
       if (face) {
         const cs = getComputedStyle(face);
         const bg = cs.backgroundColor;
@@ -64,11 +69,12 @@ export function Assemble({ children }: { children: ReactNode }) {
         if (getComputedStyle(el).position === "static") el.style.position = "relative";
         face.style.backgroundColor = "transparent";
         // 카드마다 조각 수와 자르는 자리, 방향이 다르다(assembleParts의 slices)
-        const plates = slices().map((sl, i) => {
+        const cuts = kind ? kindSlices(kind) : slices().map((sl, i) => ({ ...sl, ps: 1, s: i * 0.05, w: 0.45 }));
+        const plates = cuts.map((sl) => {
           const p = document.createElement("span");
           p.className = "asm-plate asm-scrub";
           p.setAttribute("aria-hidden", "true");
-          p.style.cssText = `background:${bg};border-radius:${cs.borderRadius};clip-path:${sl.clip};--px:${sl.px}px;--py:${sl.py}px;--pr:${sl.pr}deg;--ps:1;--s:${(i * 0.05).toFixed(2)};--w:0.45`;
+          p.style.cssText = `background:${bg};border-radius:${cs.borderRadius};clip-path:${sl.clip};--px:${sl.px}px;--py:${sl.py}px;--pr:${sl.pr}deg;--ps:${sl.ps};--s:${sl.s.toFixed(3)};--w:${sl.w}`;
           el.insertBefore(p, el.firstChild);
           return p;
         });
@@ -80,17 +86,20 @@ export function Assemble({ children }: { children: ReactNode }) {
       }
       const list: HTMLElement[] = [];
       pieces(face ?? el, list, 0);
-      const set = list.length > 0 ? list : [el];
+      // 성격이 있는 판: 무늬(svg)는 제자리에서 그려지고, 나머지는 위에서 아래 순서로 같은 방향에서 들어온다
+      const own = kind ? list.filter((c) => c.tagName.toLowerCase() !== "svg").sort((x, y) => x.getBoundingClientRect().top - y.getBoundingClientRect().top) : list;
+      const set = own.length > 0 ? own : [el];
       // 판이 먼저 맞물리고(앞 0.18), 그 뒤로 요소들이 차례로 끼워진다. 마지막 요소도 진행 1에서 딱 끝난다
-      const base = face ? 0.18 : 0;
-      const step = Math.min(0.05, 0.4 / set.length);
+      const base = kind ? 0.3 : face ? 0.18 : 0;
+      const step = Math.min(kind ? 0.06 : 0.05, 0.4 / set.length);
       set.forEach((c, i) => {
         const a = rnd(0, Math.PI * 2);
         const far = rnd(30, 70);
-        c.style.setProperty("--px", `${Math.round(Math.cos(a) * far)}px`);
-        c.style.setProperty("--py", `${Math.round(Math.sin(a) * far)}px`);
-        c.style.setProperty("--pr", `${rnd(-9, 9).toFixed(1)}deg`);
-        c.style.setProperty("--ps", rnd(0.8, 1.12).toFixed(2));
+        const m = kind ? kindMove[kind] : null;
+        c.style.setProperty("--px", `${m ? m.px : Math.round(Math.cos(a) * far)}px`);
+        c.style.setProperty("--py", `${m ? m.py : Math.round(Math.sin(a) * far)}px`);
+        c.style.setProperty("--pr", `${m ? 0 : rnd(-9, 9).toFixed(1)}deg`);
+        c.style.setProperty("--ps", m ? String(m.ps) : rnd(0.8, 1.12).toFixed(2));
         c.style.setProperty("--s", (base + i * step).toFixed(3));
         c.style.setProperty("--w", "0.42");
         c.classList.add("asm-scrub");

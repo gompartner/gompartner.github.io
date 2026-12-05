@@ -16,13 +16,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const n = insightBySlug(slug);
   if (!n) return {};
-  return pageMeta({
+  const meta = pageMeta({
     title: n.title,
     description: n.metaDescription ?? n.summary,
     path: `/insight/${slug}`,
     image: { src: n.image.src, alt: `${n.title} | 곰파트너 위키 운영 노트` },
     article: true,
   });
+  // 기술 블로그로 옮긴 글은 검색 대표 주소를 블로그 글로 넘긴다
+  return n.movedTo ? { ...meta, alternates: { canonical: n.movedTo } } : meta;
 }
 
 // 인사이트 글(운영 노트). 위키 문서 틀(ArchiveShell)을 쓴다. 본문 폭은 읽기 좋게 760px. 주소 /insight/<slug>는 그대로.
@@ -73,6 +75,14 @@ export default async function ClassicInsightDetailPage({ params }: Props) {
         sources={sources}
         article
       >
+        {n.movedTo && (
+          <p className="mt-8 rounded-md border border-[#e6e9ee] px-4 py-3 text-[16px] font-bold leading-[1.6]">
+            이 글은 곰파트너 기술 블로그로 옮겼습니다.{" "}
+            <a href={n.movedTo} target="_blank" rel="noopener" className="underline underline-offset-4">
+              기술 블로그에서 읽기
+            </a>
+          </p>
+        )}
         {n.blocks.map((b, bi) => (
           <section key={bi} className="mt-12 space-y-4 first-of-type:mt-10">
             {b.h && (

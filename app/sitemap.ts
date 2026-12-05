@@ -44,8 +44,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/works", priority: 0.7, files: ["app/(classic)/works/page.tsx", "components/classic/works/WorksBoard.tsx", "data/classic/workCases.ts"] },
 
     // 11-03 3D 웹 제작. 본문은 사이트 페이지(11-26 한 판으로), 섬 화면과 3D 화면들은 public/3d 정적 페이지(원본 모션-카탈로그)
-    { path: "/3d", priority: 0.8, files: ["app/(classic)/3d/page.tsx", "components/classic/three/ThreeBoard.tsx", "data/classic/three.ts"] },
-    ...["room", "sofa", "configurator", "space", "door"].map((d) => ({ path: `/3d/${d}/`, priority: 0.6, files: [`public/3d/${d}/index.html`] })),
+    // 12-05 대표 "진짜 제대로 한 판 만들고 어설프게 할 거면 다 내려, 모든 사례 동일": 3D 웹(마을과 사례 다섯)은 사이트에서 내렸다. 제대로 만든 한 판이 나오면 다시 건다
     { path: "/maintenance", priority: 0.9, files: ["app/(classic)/maintenance/page.tsx", maintenanceData] },
 
     { path: "/story", priority: 0.7, files: ["app/(classic)/story/page.tsx", "data/classic/about.ts"] },

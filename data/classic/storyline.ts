@@ -21,6 +21,15 @@ export const works = [
   { en: "CARE", name: "관리해 드립니다", body: "수정 한 건부터 유지보수 업체 변경까지 맡아 드립니다.", links: [{ href: "/maintenance", label: "유지보수" }] },
 ];
 
+// 12-05 "모든 페이지가 최선인가": 소개 판이 색 판 셋과 제목 세 줄뿐이라 약속하는 것이 숫자로 없었다. 사이트의 다른 곳에 이미 적은 조건만 모은다
+// (회신 기준 maintenance.ts replyTerm, 제작 기간과 수정 횟수 pricing.ts plans[0], 하자보수 pricing.ts planCommon)
+export const promises = [
+  { num: "24", unit: "시간", name: "회신", note: "영업일 기준" },
+  { num: "6", unit: "일", name: "제작 기간", note: "소개 홈페이지 기준" },
+  { num: "2", unit: "회", name: "작업 중 수정", note: "소개 홈페이지 기준" },
+  { num: "1", unit: "개월", name: "무상 하자보수", note: "오픈 후" },
+];
+
 // 일하는 방식. 어느 제작사나 하는 일(반응형, 소스 제공, 계약서, 하자보수)은 적지 않는다
 export const ways = [
   { title: "업종별 법정 고지 검토", body: "비급여 진료비나 교습비처럼 업종별로 게시해야 하는 항목을 제작 전에 확인해 반영합니다." },

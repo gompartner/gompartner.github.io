@@ -66,3 +66,31 @@ export function pieces(root: Element, out: HTMLElement[], depth: number, max = M
     else pieces(child, out, depth + 1, max);
   }
 }
+
+// 12-05 대표 "만들어 드립니다 카드들이 각 성격에 맞게 조립되나": 서비스 판 네 장은 무작위 조각 대신 판마다 하는 일대로 맞물린다(li의 data-kind).
+//  - 웹사이트 제작(blue): 페이지가 열리듯 머리, 본문, 아래 띠가 위에서부터 차례로 내려와 쌓인다
+//  - 업무 시스템(white): 표 칸 여섯이 줄마다 왼쪽부터 입력되듯 채워진다
+//  - 앱 개발(yellow): 앱을 켤 때처럼 판 하나가 아래에서 올라오며 커진다
+//  - 유지보수(line): 점검 화면처럼 왼쪽부터 세로 띠가 훑고 지나간다
+// 안의 글자도 같은 방향으로 들어오고, 구석 무늬(Motif)는 선이 그려지고 점이 켜진다(Assemble의 asm-draw, asm-pop)
+export type Kind = "blue" | "white" | "yellow" | "line";
+export type KindSlice = Slice & { ps: number; s: number; w: number };
+const box = (x0: number, y0: number, x1: number, y1: number) => `polygon(${x0}% ${y0}%, ${x1}% ${y0}%, ${x1}% ${y1}%, ${x0}% ${y1}%)`;
+export function kindSlices(kind: Kind): KindSlice[] {
+  if (kind === "blue")
+    return [[0, 24], [24, 62], [62, 100]].map(([a, b], i) => ({ clip: box(0, a, 100, b), px: 0, py: -46, pr: 0, ps: 1, s: i * 0.09, w: 0.32 }));
+  if (kind === "white")
+    return Array.from({ length: 6 }, (_, i) => {
+      const r = Math.floor(i / 3), c = i % 3;
+      return { clip: box((c * 100) / 3, r * 50, ((c + 1) * 100) / 3 + 0.4, (r + 1) * 50 + 0.4), px: -30, py: 0, pr: 0, ps: 0.96, s: i * 0.036, w: 0.26 };
+    });
+  if (kind === "yellow") return [{ clip: box(0, 0, 100, 100), px: 0, py: 70, pr: 0, ps: 0.82, s: 0, w: 0.42 }];
+  return [0, 1, 2, 3].map((i) => ({ clip: box(i * 25, 0, (i + 1) * 25 + 0.3, 100), px: -22, py: 0, pr: 0, ps: 1, s: i * 0.07, w: 0.26 }));
+}
+/** 판 안의 글자와 화살표가 들어오는 방향(판과 같은 결) */
+export const kindMove: Record<Kind, { px: number; py: number; ps: number }> = {
+  blue: { px: 0, py: -28, ps: 1 },
+  white: { px: -36, py: 0, ps: 1 },
+  yellow: { px: 0, py: 34, ps: 0.9 },
+  line: { px: -18, py: 10, ps: 1 },
+};

@@ -8,7 +8,6 @@ export const makeServices = [
   { href: "/landing-page", label: "랜딩페이지 제작" },
   { href: "/program", label: "업무 프로그램 제작" },
   { href: "/app", label: "앱 제작" },
-  { href: "/3d", label: "3D 웹 제작" },
 ];
 
 export function OtherServices({ current, items = makeServices, title = "다른 제작 서비스", id = "other-services" }: { current: string; items?: { href: string; label: string }[]; title?: string; id?: string }) {

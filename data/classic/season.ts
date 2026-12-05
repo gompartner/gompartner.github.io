@@ -9,6 +9,7 @@ export interface SeasonItem {
   title: string;
 }
 
+// 12-05 밤: 밝은 화면에서 흐려 보여 한때 내렸다가(대표 "그럼 트리 내려야지"), 밝은 화면용 그리기를 완성해 다시 걸었다(SeasonWindow 의 light 분기)
 export const seasons: SeasonItem[] = [{ from: "12-01", to: "12-25", title: "Merry Christmas" }];
 
 /** 지금(한국 시간) 걸려 있는 시즌. 없으면 null */

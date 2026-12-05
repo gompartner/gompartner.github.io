@@ -34,6 +34,8 @@ export interface Insight {
   blocks: InsightBlock[];
   /** 다음 편 예고 한두 문장 */
   next?: string;
+  /** 기술 블로그(gompartner.tistory.com)로 옮긴 글의 새 주소. 있으면 검색 대표 주소(canonical)를 그쪽으로 넘기고 글 위에 옮겼다는 줄을 보인다(12-05) */
+  movedTo?: string;
   /** 글 끝에 잇는 유지보수 메뉴 */
   service: { href: string; label: string };
   /** 대표 이미지 1200x630. 공유 미리보기, 구글 디스커버, 구조화 데이터용. 새 글을 넣으면 node scripts/insight-cards.mjs 로 만든다 */

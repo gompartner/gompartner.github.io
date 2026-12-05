@@ -1,6 +1,7 @@
-import { Suspense } from "react";
+import { Suspense, type CSSProperties } from "react";
 import { ArrowUpRight, Check, Mail, MessageCircle, Phone } from "lucide-react";
 import { NavLink } from "@/components/classic/NavLink";
+import { PortalShot } from "@/components/classic/care/PortalShot";
 import { ContactForm } from "@/components/classic/contact/ContactForm";
 import { NearImage } from "@/components/classic/NearImage";
 import { HeroBuild } from "@/components/classic/HeroBuild";
@@ -37,11 +38,11 @@ html:has(.gp-home) [aria-label="전화와 카카오톡 상담"] { display: none;
 
 type Tone = "blue" | "white" | "yellow" | "line";
 // 11-28 대표 문구: 제작은 급한 당일 오픈, 시스템은 개선점 도출과 단계 오픈, 앱은 사내용부터 스토어까지 기술 검토, 유지보수는 매월 분석과 함께 개선
-const services: { no: string; name: string; body: string; price: string; href: string; tone: Tone; span: string }[] = [
-  { no: "01", name: "웹사이트 제작", body: "미완성 사이트도 급하면 당일 오픈합니다", price: "규모 확인 후 견적", href: "/make", tone: "blue", span: "md:col-span-4" },
-  { no: "02", name: "업무 시스템 개발", body: "개선 사항을 도출해 단계적으로 오픈합니다", price: "요구사항 확인 후 견적", href: "/make", tone: "white", span: "md:col-span-2" },
-  { no: "03", name: "앱 개발", body: "기술 검토 후 사내용부터 스토어 앱까지 개발합니다", price: "기술 검토 후 견적", href: "/make", tone: "yellow", span: "md:col-span-2" },
-  { no: "04", name: "유지보수와 고도화", body: "매월 분석해 개선점을 찾고 함께 고도화합니다", price: "건별 견적", href: "/maintenance", tone: "line", span: "md:col-span-4" },
+const services: { no: string; name: string; body: string; href: string; tone: Tone; span: string }[] = [
+  { no: "01", name: "웹사이트 제작", body: "미완성 사이트도 급하면 당일 오픈합니다", href: "/make", tone: "blue", span: "md:col-span-4" },
+  { no: "02", name: "업무 시스템 개발", body: "개선 사항을 도출해 단계적으로 오픈합니다", href: "/make", tone: "white", span: "md:col-span-2" },
+  { no: "03", name: "앱 개발", body: "기술 검토 후 사내용부터 스토어 앱까지 개발합니다", href: "/make", tone: "yellow", span: "md:col-span-2" },
+  { no: "04", name: "유지보수와 고도화", body: "매월 분석해 개선점을 찾고 함께 고도화합니다", href: "/maintenance", tone: "line", span: "md:col-span-4" },
 ];
 const tones: Record<Tone, { box: string; sub: string; no: string; arrow: string }> = {
   blue: { box: "bg-[#256ef4] text-white hover:bg-[#1f63e6]", sub: "text-white", no: "text-white", arrow: "bg-white text-[#256ef4]" },
@@ -78,7 +79,7 @@ const products = [
   },
 ];
 
-// 11-27 단계 이름만(설명은 뺐다)
+// 11-27 단계 이름만(설명은 뺐다). 12-05 대표 "우린 설명이 너무 많아": 판의 견적 줄과 부가세 줄, "이럴 때 맡기세요", STEP 글자, 신청 안내 둘째 문장, 사업자번호(바닥글에 있음)를 뺐다
 const steps = [{ name: "상담" }, { name: "견적" }, { name: "제작" }, { name: "오픈" }, { name: "운영" }];
 // 원 다섯 개의 가운데를 지나는 물결 선(가로 1000 기준, 원 가운데 x는 100, 300, 500, 700, 900)
 const flowPath = "M100 70 C 200 70, 200 130, 300 130 S 400 70, 500 70 S 600 130, 700 130 S 800 70, 900 70";
@@ -119,44 +120,49 @@ function Head({ no, en, title, id, onBlue = false }: { no: string; en: string; t
   );
 }
 
-/** 서비스 판 구석의 면과 선 무늬 */
+/** 서비스 판 구석의 면과 선 무늬. 조립할 때 선은 그려지고(asm-draw) 점과 면은 켜진다(asm-pop). --s는 시작, --w는 걸리는 폭(판 진행 0~1 기준) */
+const at = (s: number, w: number) => ({ "--s": s, "--w": w }) as CSSProperties;
 function Motif({ tone }: { tone: Tone }) {
   // 좁은 판(흰색, 노랑)에서는 글자와 겹치지 않게 작게, 구석으로
   const narrow = tone === "white" || tone === "yellow";
   const cls = `pointer-events-none absolute -z-10 ${narrow ? "-bottom-10 -right-10 h-[170px] w-[170px] md:h-[210px] md:w-[210px]" : "-bottom-6 -right-6 h-[210px] w-[210px] md:h-[300px] md:w-[300px]"}`;
   if (tone === "blue")
+    // 웹사이트: 가운데에서 화면이 퍼져 나가는 동심원
     return (
       <svg aria-hidden viewBox="0 0 300 300" className={cls} fill="none" stroke="#fff">
-        <circle cx="170" cy="170" r="120" strokeOpacity=".4" strokeWidth="1.5" />
-        <circle cx="170" cy="170" r="72" strokeOpacity=".4" strokeWidth="1.5" />
-        <circle cx="170" cy="170" r="26" fill="#fff" fillOpacity=".22" stroke="none" />
-        <path d="M0 170 H300 M170 0 V300" strokeOpacity=".25" />
+        <path className="asm-draw" pathLength={1} style={at(0.2, 0.4)} d="M0 170 H300 M170 0 V300" strokeOpacity=".25" />
+        <circle className="asm-pop" style={at(0.3, 0.25)} cx="170" cy="170" r="26" fill="#fff" fillOpacity=".22" stroke="none" />
+        <circle className="asm-draw" pathLength={1} style={at(0.4, 0.35)} cx="170" cy="170" r="72" strokeOpacity=".4" strokeWidth="1.5" />
+        <circle className="asm-draw" pathLength={1} style={at(0.55, 0.4)} cx="170" cy="170" r="120" strokeOpacity=".4" strokeWidth="1.5" />
       </svg>
     );
   if (tone === "white")
+    // 업무 시스템: 표의 선이 그어지고 고른 칸 하나가 켜진다
     return (
       <svg aria-hidden viewBox="0 0 300 300" className={cls} fill="none" stroke="#256ef4">
-        <path d="M60 80 H300 M60 130 H300 M60 180 H300 M60 230 H300 M60 80 V300 M140 80 V300 M220 80 V300" strokeOpacity=".28" strokeWidth="1.5" />
-        <rect x="140" y="130" width="80" height="50" fill="#256ef4" fillOpacity=".16" stroke="none" />
-        <circle cx="60" cy="80" r="6" fill="#256ef4" stroke="none" />
+        <circle className="asm-pop" style={at(0.15, 0.2)} cx="60" cy="80" r="6" fill="#256ef4" stroke="none" />
+        <path className="asm-draw" pathLength={1} style={at(0.2, 0.5)} d="M60 80 H300 M60 130 H300 M60 180 H300 M60 230 H300 M60 80 V300 M140 80 V300 M220 80 V300" strokeOpacity=".28" strokeWidth="1.5" />
+        <rect className="asm-pop" style={at(0.72, 0.25)} x="140" y="130" width="80" height="50" fill="#256ef4" fillOpacity=".16" stroke="none" />
       </svg>
     );
   if (tone === "yellow")
+    // 앱: 휴대폰 테두리가 그려지고 화면이 켜진다
     return (
       <svg aria-hidden viewBox="0 0 300 300" className={cls} fill="none" stroke="#0b0d12">
-        <rect x="120" y="50" width="130" height="250" rx="26" strokeOpacity=".4" strokeWidth="2" />
-        <path d="M165 76 H205" strokeOpacity=".4" strokeWidth="4" strokeLinecap="round" />
-        <circle cx="90" cy="210" r="46" fill="#0b0d12" fillOpacity=".1" stroke="none" />
+        <rect className="asm-draw" pathLength={1} style={at(0.2, 0.45)} x="120" y="50" width="130" height="250" rx="26" strokeOpacity=".4" strokeWidth="2" />
+        <path className="asm-draw" pathLength={1} style={at(0.6, 0.15)} d="M165 76 H205" strokeOpacity=".4" strokeWidth="4" strokeLinecap="round" />
+        <circle className="asm-pop" style={at(0.68, 0.3)} cx="90" cy="210" r="46" fill="#0b0d12" fillOpacity=".1" stroke="none" />
       </svg>
     );
+  // 유지보수: 점검 그래프가 왼쪽부터 그려지고 점이 차례로 켜진 뒤 마지막 노란 점
   return (
     <svg aria-hidden viewBox="0 0 300 300" className={cls} fill="none" stroke="#7aa7ff">
-      <path d="M60 240 L130 150 L210 190 L270 80" strokeOpacity=".6" strokeWidth="1.5" />
-      <circle cx="60" cy="240" r="7" fill="#7aa7ff" stroke="none" />
-      <circle cx="130" cy="150" r="7" fill="#0b0d12" strokeWidth="2" />
-      <circle cx="210" cy="190" r="7" fill="#0b0d12" strokeWidth="2" />
-      <circle cx="270" cy="80" r="10" fill="#ffd84d" stroke="none" />
-      <circle cx="170" cy="170" r="130" strokeOpacity=".18" />
+      <circle className="asm-draw" pathLength={1} style={at(0.1, 0.6)} cx="170" cy="170" r="130" strokeOpacity=".18" />
+      <path className="asm-draw" pathLength={1} style={at(0.25, 0.45)} d="M60 240 L130 150 L210 190 L270 80" strokeOpacity=".6" strokeWidth="1.5" />
+      <circle className="asm-pop" style={at(0.25, 0.12)} cx="60" cy="240" r="7" fill="#7aa7ff" stroke="none" />
+      <circle className="asm-pop" style={at(0.4, 0.12)} cx="130" cy="150" r="7" fill="#0b0d12" strokeWidth="2" />
+      <circle className="asm-pop" style={at(0.55, 0.12)} cx="210" cy="190" r="7" fill="#0b0d12" strokeWidth="2" />
+      <circle className="asm-pop" style={at(0.72, 0.25)} cx="270" cy="80" r="10" fill="#ffd84d" stroke="none" />
     </svg>
   );
 }
@@ -169,9 +175,9 @@ function Services() {
         {services.map((s) => {
           const t = tones[s.tone];
           return (
-            <li key={s.name} data-part className={`rounded-[28px] ${s.span}`}>
+            <li key={s.name} data-part data-kind={s.tone} className={`rounded-[28px] ${s.span}`}>
               {/* 판 전체가 상세 페이지로 가는 링크. 문의 버튼은 두지 않는다(맨 아래 신청서와 머리글에 있다) */}
-              <NavLink href={s.href} className={`group relative isolate flex h-full min-h-[250px] flex-col overflow-hidden rounded-[28px] p-7 transition-colors md:min-h-[310px] md:p-9 ${t.box}`}>
+              <NavLink href={s.href} className={`group relative isolate flex h-full min-h-[200px] flex-col overflow-hidden rounded-[28px] p-7 transition-colors md:min-h-[260px] md:p-9 ${t.box}`}>
                 <Motif tone={s.tone} />
                 <span aria-hidden className={`absolute right-6 top-6 grid h-11 w-11 place-items-center rounded-full transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none md:right-8 md:top-8 ${t.arrow}`}>
                   <ArrowUpRight size={20} />
@@ -179,20 +185,18 @@ function Services() {
                 <span className={`text-[15px] font-bold tabular-nums ${t.no}`}>{s.no}</span>
                 <h3 className="mt-3 break-keep pr-12 text-[28px] font-[800] leading-[1.2] tracking-[-0.045em] md:text-[38px]">{s.name}</h3>
                 <p className={`mt-3 max-w-[460px] break-keep text-[16px] leading-[1.65] md:text-[17px] ${t.sub}`}>{s.body}</p>
-                <span className="mt-auto block pt-8 text-[22px] font-[800] tracking-[-0.03em] md:text-[26px]">{s.price}</span>
               </NavLink>
             </li>
           );
         })}
       </ul>
-      <p className="mt-4 text-[15px] text-[#aab2bf]">금액은 부가세 별도입니다.</p>
     </section>
   );
 }
 
 // 12-03 대표 "메인에 제작을 보여야 하면 랜딩하고 수묵, 회사소개": 만든 홈페이지 세 개를 실제 화면으로
 const made = [
-  { name: "회사 소개 홈페이지", kind: "기업 홈페이지", href: "/company/", img: "/images/works/company-pc.jpg?v=1204", alt: "회사 소개 홈페이지 첫 화면" },
+  { name: "회사 소개 홈페이지", kind: "기업 홈페이지", href: "/company/", img: "/images/works/company-pc.jpg?v=1205", alt: "회사 소개 홈페이지 첫 화면" },
   { name: "랜딩페이지", kind: "랜딩페이지", href: "/trend", img: "/images/works/landing-pc.jpg", alt: "Build, Run, Care 랜딩페이지 첫 화면" },
   { name: "수묵화 홈페이지", kind: "매장 홈페이지", href: "/k-sumuk/", img: "/images/works/sumuk2-pc.jpg", alt: "현판에 붓으로 상호가 써지는 수묵화 홈페이지 첫 화면", wide: true },
 ];
@@ -239,12 +243,9 @@ function Made() {
 function Why() {
   return (
     <section id="care" aria-labelledby="c-why" className="scroll-mt-20 border-y border-white/10 bg-[#0f131b]">
-      <div className={`${wrap} grid gap-12 py-20 md:py-32 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16`}>
+      <div className={`${wrap} grid gap-12 pb-14 pt-20 md:pb-20 md:pt-32 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16`}>
         <div className="lg:sticky lg:top-28 lg:self-start">
           <Head no="03" en="CARE" title="관리해 드립니다" id="c-why" />
-          <p data-part="text" className="mt-6 max-w-[420px] break-keep text-[17px] leading-[1.7] text-[#aab2bf]">
-            이럴 때 맡기세요.
-          </p>
         </div>
         <ol role="list">
           {reasons.map((r, i) => (
@@ -258,6 +259,15 @@ function Why() {
             </li>
           ))}
         </ol>
+      </div>
+      {/* 12-05 "모든 페이지가 최선인가": 상황 네 줄뿐이라 맡기면 무엇을 받는지가 없었다. 월 유지관리 고객 화면을 실제 화면으로 보이고 유지보수 판으로 잇는다 */}
+      <div className={`${wrap} grid items-center gap-9 pb-20 md:pb-32 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16`}>
+        <div data-part="text">
+          <p className="text-[15px] font-bold text-[#7aa7ff]">월 유지관리 고객 화면</p>
+          <h3 className="mt-3 break-keep text-[26px] font-[800] leading-[1.25] tracking-[-0.045em] md:text-[36px]">맡기신 홈페이지의 상태를 직접 확인하실 수 있습니다</h3>
+          <NavLink href="/maintenance" className="mt-7 inline-flex min-h-12 items-center gap-1.5 rounded-full bg-white px-6 text-[16px] font-[800] text-[#0b0d12]">유지보수 바로가기 <ArrowUpRight size={17} aria-hidden /></NavLink>
+        </div>
+        <PortalShot />
       </div>
     </section>
   );
@@ -327,7 +337,6 @@ function Process() {
               <li key={s.name} data-part="text" className={`flex flex-col items-center text-center ${i % 2 ? "pt-7 md:pt-[60px]" : ""}`}>
                 <span className="grid h-[52px] w-[52px] shrink-0 place-items-center rounded-full bg-white text-[#1f5fe0] shadow-[0_6px_18px_rgba(8,26,74,.35)] md:h-[140px] md:w-[140px] md:shadow-[0_10px_30px_rgba(8,26,74,.35)]">
                   <span>
-                    <span className="hidden text-center text-[13px] font-bold tracking-[0.14em] md:block">STEP</span>
                     <span className="block text-center text-[22px] font-[800] leading-none tabular-nums md:text-[56px]">{i + 1}</span>
                   </span>
                 </span>
@@ -350,7 +359,7 @@ function Apply() {
         <div>
           <Head no="05" en="CONTACT" title="견적 문의" id="c-apply" />
           <p data-part="text" className="mt-6 max-w-[480px] break-keep text-[17px] leading-[1.7] text-[#aab2bf]">
-            원하시는 것을 한 줄만 남겨 주세요. 범위와 금액, 일정을 정리해 회신합니다.
+            한 줄만 남겨 주세요.
           </p>
           <ul data-part="text" className="mt-9 space-y-3" role="list">
             <li>
@@ -378,7 +387,6 @@ function Apply() {
               </a>
             </li>
           </ul>
-          <p className="mt-8 text-[14px] leading-[1.6] text-[#8a94a6]">곰파트너, 사업자등록번호 {profile.bizNo}</p>
         </div>
         {/* use-dark: 어두운 화면에서는 이 카드도 어두운 카드로 나온다(11-26 사용자 "메인에 톤이 흰색 맞나", "메인 상담하기는 고민 좀"). 밝은 화면에서는 흰 카드 그대로 */}
         <div data-part className="use-dark min-w-0 rounded-[28px] border border-[#e6e9ee] bg-white p-5 text-[#15171c] md:p-9">

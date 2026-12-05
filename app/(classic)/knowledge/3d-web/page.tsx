@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { ArchiveShell, docH2 } from "@/components/classic/archive/ArchiveShell";
 import { FaqBlock } from "@/components/classic/FaqBlock";
 import { threeDeliver, threeFaq, threeForWhom, threeScope, threeSteps } from "@/data/classic/three";
@@ -61,7 +60,7 @@ export default function Three3dWebDoc() {
             </div>
           ))}
         </div>
-        <p className={p}>모든 종류에 원본 소스와 3D 원본 파일을 드리고, 운영 중인 홈페이지 연동과 1개월 무상 하자보수가 들어갑니다. 화면은 <Link href="/3d" className="font-bold text-white underline underline-offset-4">3D 웹</Link>에서 직접 만져 볼 수 있습니다.</p>
+        <p className={p}>모든 종류에 원본 소스와 3D 원본 파일을 드리고, 운영 중인 홈페이지 연동과 1개월 무상 하자보수가 들어갑니다.</p>
       </section>
 
       <section aria-labelledby="steps">

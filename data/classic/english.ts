@@ -30,7 +30,6 @@ export const enWorks = [
   { id: "sumuk", kind: "Landing page", name: "Ink painting website", line: "Type a business name and a brush writes it on the gate sign, stroke by stroke.", href: "/k-sumuk/", host: "gompartner.co.kr/k-sumuk", img: "/images/works/sumuk2-pc.jpg" },
   { id: "jangbu", kind: "Business tool", name: "Jangbu invoices", line: "Send a statement as a link and get a receipt confirmed with fingerprint or Face ID.", href: "https://jangbu.gompartner.co.kr/", host: "jangbu.gompartner.co.kr", img: "/images/works/jangbu-pc.jpg" },
   { id: "jikimi", kind: "Monitoring", name: "Site Jikimi", line: "Checks a site every 10 minutes and warns before SSL certificates and domains expire.", href: "https://jikimi.gompartner.co.kr/", host: "jikimi.gompartner.co.kr", img: "/images/works/jikimi-pc.jpg" },
-  { id: "3d", kind: "3D quote", name: "3D living room planner", line: "Customers place sofas and shelves in their own room size and see the price as they go.", href: "/3d/room/", host: "gompartner.co.kr/3d/room", img: "/images/works/room-pc.jpg?v=11272" },
 ];
 
 export const enWays = [

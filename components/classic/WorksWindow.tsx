@@ -7,10 +7,11 @@ import { ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play } from "lucide-rea
 // 5초마다 다음 사례로 넘어가고, 아래에서 이전, 다음, 멈춤과 사례 이름으로 직접 고른다. 손을 올리거나 직접 고르면 멈춘다.
 // 움직임 줄이기면 처음부터 멈춰 있다
 // 12-04 대표 "가운데 WORKS와 반복 아니냐": 첫 화면은 만드는 것의 폭(기능 있는 홈페이지, 업무 시스템, 운영 도구), WORKS 칸은 홈페이지 사례로 나눴다
+// 12-05 "모든 페이지가 최선인가": 3D 견적을 내린 뒤 첫 그림이 거래장부였다. 홈페이지 제작 회사의 첫 그림은 만든 홈페이지여야 해서 회사 소개 홈페이지를 맨 앞에 둔다
 const works = [
-  { name: "3D 견적", full: "3D 거실 상담 화면", pc: "/images/works/room-pc.jpg?v=11272", m: "/images/works/room-m.jpg?v=11272", href: "/3d/room/" },
-  { name: "거래장부", full: "거래장부 업무 시스템", pc: "/images/works/jangbu-pc.jpg", m: "/images/works/jangbu-m.jpg", href: "https://jangbu.gompartner.co.kr/" },
-  { name: "사이트 지킴이", full: "사이트 지킴이 운영 도구", pc: "/images/works/jikimi-pc.jpg", m: "/images/works/jikimi-m.jpg", href: "https://jikimi.gompartner.co.kr/" },
+  { name: "홈페이지", full: "회사 소개 홈페이지", pc: "/images/works/company-pc.jpg?v=1205", m: "/images/works/company-m.jpg?v=1205", href: "/company/" },
+  { name: "업무 시스템", full: "거래장부 업무 시스템", pc: "/images/works/jangbu-pc.jpg", m: "/images/works/jangbu-m.jpg", href: "https://jangbu.gompartner.co.kr/" },
+  { name: "운영 도구", full: "사이트 지킴이 운영 도구", pc: "/images/works/jikimi-pc.jpg", m: "/images/works/jikimi-m.jpg", href: "https://jikimi.gompartner.co.kr/" },
 ];
 
 export function WorksWindow() {

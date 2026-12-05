@@ -17,7 +17,7 @@ export function MakeBoard({ children }: { children?: ReactNode }) {
   const [on, setOn] = useState(0);
   const k = kinds[on];
   return (
-    <BoardShell no="01" en="BUILD" kw="홈페이지 제작" ice="무엇을" title=" 만들까요" lead="종류를 선택하면 제작 사례와 구성, 기간을 바로 확인할 수 있습니다. 금액은 상담 뒤 견적서로 드립니다.">
+    <BoardShell no="01" en="BUILD" kw="홈페이지 제작" ice="무엇을" title=" 만들까요" lead="종류를 선택하면 구성과 제작 기간, 시작 금액을 바로 확인할 수 있습니다.">
           {/* 12-04 대표 "노란 띠랑 제작에 붙인 것도 제거": 이벤트 두 칸(원페이지 무료, 채널 쿠폰)을 내렸다. 이벤트는 공지 게시판에만 */}
           <div className="mt-10 grid gap-6 md:mt-14 lg:grid-cols-[300px_1fr] lg:gap-10">
             {/* 종류 고르기: 넓은 화면은 세로 목록, 좁은 화면은 옆으로 넘기는 줄 */}
@@ -65,11 +65,11 @@ export function MakeBoard({ children }: { children?: ReactNode }) {
 
               {/* 만든 화면: 눌러 들어가는 데모가 아니라 그림으로 보여 준다(데모, 샘플 주소는 내린다) */}
               {k.shots.length > 0 ? (
-              <ul className={`mt-4 grid gap-4 ${k.shots.length === 1 ? "grid-cols-1 md:grid-cols-2" : k.shots.length === 2 ? "grid-cols-2" : "grid-cols-2 md:grid-cols-3"}`} role="list">
+              <ul className={`mt-4 grid gap-4 ${k.shots.length === 1 ? "grid-cols-1" : k.shots.length === 2 ? "grid-cols-2" : "grid-cols-2 md:grid-cols-3"}`} role="list">
                 {k.shots.map((sh, i) => (
                   <li key={sh.img} className={`bd-in overflow-hidden rounded-[20px] border border-white/12 bg-[#121722] ${k.shots.length === 3 && i === 0 ? "col-span-2 md:col-span-1" : ""}`} style={{ "--d": `${0.04 + i * 0.05}s` } as React.CSSProperties}>
-                    <span className="relative block aspect-[16/10]">
-                      <Image src={sh.img} alt={`${sh.name} 화면`} fill sizes="(min-width: 1024px) 300px, 50vw" className="object-cover object-top" />
+                    <span className={`relative block ${k.shots.length === 1 ? "aspect-[16/10] md:aspect-[21/9]" : "aspect-[16/10]"}`}>
+                      <Image src={sh.img} alt={`${sh.name} 화면`} fill sizes={k.shots.length === 1 ? "(min-width: 1024px) 800px, 100vw" : "(min-width: 1024px) 400px, 50vw"} className="object-cover object-top" />
                     </span>
                     <span className="flex flex-wrap items-center gap-x-2 gap-y-1 px-4 py-3 text-[14px] font-bold text-[#c9ced6] md:text-[15px]">
                       {sh.ours ? <span className="rounded-full border border-white/40 px-2 py-0.5 text-[12px] font-[800] text-white">{sh.ours}</span> : null}
@@ -95,6 +95,8 @@ export function MakeBoard({ children }: { children?: ReactNode }) {
                       <p className={`mt-1 break-keep text-[15px] leading-[1.6] ${i === 1 ? "text-white" : "text-[#aab2bf]"}`}>{p.summary}</p>
                       <p className={`mt-6 text-[15px] font-bold ${i === 1 ? "text-white" : "text-[#7aa7ff]"}`}>제작 기간</p>
                       <p className="mt-2 text-[34px] font-[800] leading-none tracking-[-0.05em] md:text-[40px]">{p.period ?? `${p.days}일`}</p>
+                      {/* 12-05 시작 금액을 다시 싣는다(작업 사례 판과 같은 값, data/classic/pricing.ts) */}
+                      <p className="mt-3 text-[17px] font-[800] tabular-nums">{p.price.toLocaleString("ko-KR")}원부터</p>
                       <ul className={`mt-6 space-y-2.5 border-t pt-5 ${i === 1 ? "border-white/30" : "border-white/12"}`} role="list">
                         {p.includes.map((t) => (
                           <li key={t} className="flex items-start gap-2 break-keep text-[15px] leading-[1.5]">
@@ -114,7 +116,7 @@ export function MakeBoard({ children }: { children?: ReactNode }) {
                   </p>
                 </div>
               )}
-              <p className="mt-4 break-keep text-[14px] text-[#8a94a6]">금액은 범위와 일정을 확인한 뒤 견적서로 드립니다(부가세 별도).</p>
+              <p className="mt-4 break-keep text-[14px] text-[#8a94a6]">금액은 부가세 별도이며 범위를 확인한 뒤 견적서로 확정합니다.</p>
             </div>
           </div>
 

@@ -4,7 +4,7 @@ import { activeSeason } from "@/data/classic/season";
 import { SeasonSnow, SeasonWindow } from "@/components/classic/SeasonWindow";
 import { WorksWindow } from "@/components/classic/WorksWindow";
 
-// 12-04 메인 첫 화면 오른쪽: 시즌 기간(12-01~12-25)에는 트리, 평소에는 제작 사례 기기 화면.
+// 12-04 메인 첫 화면 오른쪽: 시즌 기간(12-01~12-25)에는 트리, 평소에는 제작 사례 기기 화면(12-05 Build, Run, Care 장면을 만들었다가 대표 "7월에 만든 것과 큰 차이가 없네"로 올리지 않음).
 // 정적 파일이라 처음 그림은 빌드한 날 기준이고, 브라우저에서 보는 날(한국 시간)로 다시 맞춘다
 // 서버 그림과 처음 붙일 때(hydration)는 빌드한 시각(next.config의 NEXT_PUBLIC_BUILD_AT)으로 같은 값을 써야 어긋나지 않는다
 const BUILT = activeSeason(Number(process.env.NEXT_PUBLIC_BUILD_AT) || undefined) !== null;

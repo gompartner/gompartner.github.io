@@ -12,6 +12,9 @@ const css = `
 .gp-snow { background-image: radial-gradient(1.6px 1.6px at 40px 60px, rgba(255,255,255,.7) 50%, transparent 51%), radial-gradient(1.2px 1.2px at 150px 20px, rgba(255,255,255,.5) 50%, transparent 51%), radial-gradient(2px 2px at 260px 140px, rgba(255,255,255,.45) 50%, transparent 51%); background-size: 300px 300px, 220px 260px, 380px 340px; animation: gp-snowfall 24s linear infinite; }
 @keyframes gp-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .gp-mc { opacity: 0; animation: gp-in 1s ease-out 2.4s both; }
+html.gp-light .gp-snow { background-image: radial-gradient(1.8px 1.8px at 40px 60px, rgba(120,150,210,.75) 50%, transparent 51%), radial-gradient(1.4px 1.4px at 150px 20px, rgba(120,150,210,.6) 50%, transparent 51%), radial-gradient(2.2px 2.2px at 260px 140px, rgba(120,150,210,.5) 50%, transparent 51%); }
+html.gp-light .gp-mc { color: #9a6a12; text-shadow: none; }
+html.gp-light .gp-treeglow { opacity: .55; }
 @media (prefers-reduced-motion: reduce) { .gp-snow { animation: none; } .gp-mc { animation: none; opacity: 1; } }
 `;
 
@@ -23,11 +26,23 @@ type P = { tx: number; ty: number; tz: number; sx: number; sy: number; c: string
 const GOLD = ["#fff3c4", "#ffd98a", "#f6c56a"];
 const ORN = ["#ff4d5e", "#ffd34d", "#5ea0ff", "#7ef0b3", "#ff8fd0", "#ffffff"];
 
-function makeDot(color: string) {
+// 12-05 대표가 보낸 휴대폰 화면(밝은 화면): 빛을 더하는 방식이라 흰 바탕에서는 트리가 날아가 보였다.
+// 밝은 화면(html.gp-light)에서는 진한 색 알갱이를 그대로 찍는다(더하기 없이, 가운데 흰 점 없이)
+const LIGHT: Record<string, string> = { "#fff3c4": "#d99a1e", "#ffd98a": "#c9861a", "#f6c56a": "#e0a530", "#3f9d6a": "#1c7a48", "#7fd6a0": "#36a066", "#ff4d5e": "#e02d42", "#ffd34d": "#e8a400", "#5ea0ff": "#2f6fe0", "#7ef0b3": "#12a56a", "#ff8fd0": "#e0489a", "#ffffff": "#f08a24" };
+function makeDot(color: string, light = false, ball = false) {
   const c = document.createElement("canvas");
   c.width = c.height = 32;
   const g = c.getContext("2d")!;
   const r = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+  if (light) {
+    // 밝은 화면: 번지지 않는 또렷한 점. 장식 구슬은 왼쪽 위에 빛이 맺힌 유리알처럼
+    const q = ball ? g.createRadialGradient(12, 11, 0, 16, 16, 15) : r;
+    if (ball) { q.addColorStop(0, "#ffffff"); q.addColorStop(0.22, color); q.addColorStop(0.82, color); q.addColorStop(0.94, color + "88"); q.addColorStop(1, color + "00"); }
+    else { q.addColorStop(0, color); q.addColorStop(0.5, color); q.addColorStop(0.68, color + "55"); q.addColorStop(1, color + "00"); }
+    g.fillStyle = q;
+    g.fillRect(0, 0, 32, 32);
+    return c;
+  }
   r.addColorStop(0, "#ffffff");
   r.addColorStop(0.18, color);
   r.addColorStop(0.5, color + "55");
@@ -57,7 +72,8 @@ export function SeasonWindow() {
     size();
     // 알갱이: 금빛 나선 두 줄(1), 원뿔 안 잎(0), 장식 구슬(2)
     const sprites: Record<string, HTMLCanvasElement> = {};
-    const dot = (c: string) => (sprites[c] ??= makeDot(c));
+    let light = document.documentElement.classList.contains("gp-light");
+    const dot = (c: string, ball = false) => (light ? (sprites[`L${ball ? "b" : ""}${c}`] ??= makeDot(LIGHT[c] ?? c, true, ball)) : (sprites[c] ??= makeDot(c)));
     const ps: P[] = [];
     const rnd = Math.random;
     const N1 = small ? 520 : 760, N0 = small ? 520 : 820, N2 = small ? 60 : 90;
@@ -84,7 +100,23 @@ export function SeasonWindow() {
       const cx = W / 2, top = oy + h * 0.17, th = h * 0.66, R = Math.min(w * 0.3, th * 0.42), dsz = Math.max(4, w / 150);
       const rot = reduce ? 0.6 : el * 0.35;
       const cr = Math.cos(rot), sr = Math.sin(rot);
-      ctx.globalCompositeOperation = "lighter";
+      ctx.globalCompositeOperation = light ? "source-over" : "lighter";
+      if (light) {
+        // 12-05 밝은 화면 완성: 흰 바탕에서는 점만으로 나무가 서지 않는다. 옅은 초록 몸통을 겹겹이 깔고 바닥에 그림자를 둔다(점이 모이는 속도에 맞춰 나타남)
+        const body = ease(Math.min(1, Math.max(0, (el - 0.9) / 1.8)));
+        if (body > 0) {
+          const bw = R * 1.06, by = top + th;
+          const sh = ctx.createRadialGradient(cx, by + th * 0.03, 0, cx, by + th * 0.03, bw * 1.1);
+          sh.addColorStop(0, `rgba(40,60,45,${0.16 * body})`); sh.addColorStop(1, "rgba(40,60,45,0)");
+          ctx.globalAlpha = 1; ctx.fillStyle = sh;
+          ctx.save(); ctx.translate(cx, by + th * 0.03); ctx.scale(1, 0.16); ctx.translate(-cx, -(by + th * 0.03)); ctx.fillRect(cx - bw * 1.2, by - bw, bw * 2.4, bw * 2.2); ctx.restore();
+          for (let i = 0; i < 5; i++) {
+            const k2 = 1 - i * 0.13, g2 = ctx.createLinearGradient(0, top, 0, by);
+            g2.addColorStop(0, `rgba(54,160,102,${0.05 * body})`); g2.addColorStop(1, `rgba(20,110,66,${0.11 * body})`);
+            ctx.fillStyle = g2; ctx.beginPath(); ctx.moveTo(cx, top - th * 0.02); ctx.lineTo(cx + bw * k2, by); ctx.quadraticCurveTo(cx, by + th * 0.05 * k2, cx - bw * k2, by); ctx.closePath(); ctx.fill();
+          }
+        }
+      }
       for (const p of ps) {
         const k = ease(Math.min(1, Math.max(0, (el - p.d) / 1.6)));
         const x0 = p.tx * cr - p.tz * sr, z0 = p.tx * sr + p.tz * cr;
@@ -94,19 +126,22 @@ export function SeasonWindow() {
         let a = (0.35 + depth * 0.65) * (0.25 + 0.75 * k);
         if (p.kind === 1) a *= 0.55 + 0.45 * Math.max(0, Math.sin(p.ty * 40 - el * 4));
         if (p.kind === 2) a *= 0.55 + 0.45 * Math.sin(el * 2.4 + p.ph);
-        if (p.kind === 0) a *= 0.55;
-        const sz = dsz * p.s * (0.7 + depth * 0.5);
+        if (p.kind === 0) a *= light ? 0.95 : 0.55;
+        if (light) a *= 1.25;
+        // 밝은 화면 휴대폰에서는 트리 윗부분이 제목 글자 뒤에 깔린다. 글자가 읽히게 그 구간의 점은 옅게
+        if (light && small && p.ty < 0.42) a *= 0.35 + (p.ty / 0.42) * 0.65;
+        const sz = dsz * p.s * (0.7 + depth * 0.5) * (!light || p.kind === 2 ? 1 : p.kind === 0 ? 1.1 : 0.78);
         ctx.globalAlpha = Math.max(0, Math.min(1, a));
-        ctx.drawImage(dot(p.c), x - sz, y - sz, sz * 2, sz * 2);
+        ctx.drawImage(dot(p.c, p.kind === 2), x - sz, y - sz, sz * 2, sz * 2);
       }
       // 꼭대기 별: 글자 없이 금빛 별, 빛 번짐, 도는 빛줄기
       const so = ease(Math.min(1, Math.max(0, (el - 1.9) / 1.2)));
       if (so > 0) {
         const sy = top - th * 0.02, SR = Math.max(16, w * 0.045) * (0.6 + 0.4 * so) * (1 + 0.04 * Math.sin(el * 3));
         const halo = ctx.createRadialGradient(cx, sy, 0, cx, sy, SR * 4.2);
-        halo.addColorStop(0, `rgba(255,226,150,${0.5 * so})`);
-        halo.addColorStop(0.35, `rgba(255,200,110,${0.16 * so})`);
-        halo.addColorStop(1, "rgba(255,200,110,0)");
+        halo.addColorStop(0, light ? `rgba(240,176,48,${0.42 * so})` : `rgba(255,226,150,${0.5 * so})`);
+        halo.addColorStop(0.35, light ? `rgba(240,176,48,${0.14 * so})` : `rgba(255,200,110,${0.16 * so})`);
+        halo.addColorStop(1, light ? "rgba(240,176,48,0)" : "rgba(255,200,110,0)");
         ctx.globalAlpha = 1;
         ctx.fillStyle = halo;
         ctx.fillRect(cx - SR * 4.2, sy - SR * 4.2, SR * 8.4, SR * 8.4);
@@ -117,8 +152,8 @@ export function SeasonWindow() {
           ctx.rotate((Math.PI * 2) / 14);
           const L = SR * (i % 2 ? 2.4 : 3.6);
           const g = ctx.createLinearGradient(0, 0, L, 0);
-          g.addColorStop(0, `rgba(255,240,200,${0.45 * so})`);
-          g.addColorStop(1, "rgba(255,240,200,0)");
+          g.addColorStop(0, light ? `rgba(226,160,40,${0.3 * so})` : `rgba(255,240,200,${0.45 * so})`);
+          g.addColorStop(1, light ? "rgba(226,160,40,0)" : "rgba(255,240,200,0)");
           ctx.fillStyle = g;
           ctx.beginPath(); ctx.moveTo(0, -SR * 0.08); ctx.lineTo(L, 0); ctx.lineTo(0, SR * 0.08); ctx.fill();
         }
@@ -147,14 +182,17 @@ export function SeasonWindow() {
     document.addEventListener("visibilitychange", vis);
     const ro = new ResizeObserver(() => { size(); if (reduce) start(); });
     ro.observe(cv);
+    // 머리글의 밝은 화면, 어두운 화면 단추를 누르면 그 자리에서 바꿔 그린다
+    const mo = new MutationObserver(() => { const l = document.documentElement.classList.contains("gp-light"); if (l !== light) { light = l; start(); } });
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     start();
-    return () => { cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); document.removeEventListener("visibilitychange", vis); };
+    return () => { cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); mo.disconnect(); document.removeEventListener("visibilitychange", vis); };
   }, []);
   // 12-04 대표 "모바일에서는 위 글자와 겹쳐도 되니 트리 크게", "pc도": 자리보다 크게, 위로 끌어올려 글자 뒤에 깐다(HeroBuild 쪽 -mt, -z)
   return (
     <div className="relative mx-auto aspect-[4/3] max-w-none max-lg:-ml-[35%] max-lg:w-[170%] lg:-ml-[32%] lg:w-[155%]">
       <style>{css}</style>
-      <span aria-hidden className="absolute left-1/2 top-[46%] -z-10 h-[90%] w-[90%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(243,190,110,.16),rgba(243,190,110,.05)_45%,transparent)] blur-2xl" />
+      <span aria-hidden className="gp-treeglow absolute left-1/2 top-[46%] -z-10 h-[90%] w-[90%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(243,190,110,.16),rgba(243,190,110,.05)_45%,transparent)] blur-2xl" />
       <canvas ref={ref} aria-hidden className="pointer-events-none absolute -inset-x-[30%] -inset-y-[25%] h-[150%] w-[160%]" />
       <p className="gp-mc absolute inset-x-0 bottom-[3%] text-center text-[26px] font-[500] italic tracking-[0.02em] text-[#f1d49a] [text-shadow:0_0_18px_rgba(243,211,138,.25)] md:text-[34px]" style={{ fontFamily: "'Playfair Display', Georgia, serif" }}>
         {s.title}

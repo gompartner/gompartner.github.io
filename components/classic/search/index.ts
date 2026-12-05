@@ -1,7 +1,6 @@
 import { catalogProjects, threeProjects } from "@/components/classic/works/samples";
 import { workCases } from "@/data/classic/workCases";
 import type { CatalogItem } from "@/components/classic/catalog/CatalogDialog";
-import { threeFaq, threeForWhom, threeMeta, threeScope } from "@/data/classic/three";
 import { faq } from "@/data/classic/faq";
 import { maintenanceFaq, maintenanceServices } from "@/data/classic/maintenance";
 import { insights } from "@/data/classic/insights";
@@ -35,8 +34,6 @@ export function buildSearchIndex(): SearchItem[] {
     { kind: "서비스", title: "랜딩페이지 제작", desc: "광고로 들어온 고객의 상담, 예약 신청을 바로 받는 홍보용 페이지를 만듭니다", href: "/make", hay: "랜딩 랜딩페이지 광고 신청 접수 구글 시트 문자 알림톡 이벤트 홍보" },
     { kind: "서비스", title: "업무 프로그램 제작", desc: "엑셀로 관리하던 주문 취합과 출력 업무를 웹 프로그램으로 전환합니다", href: "/make", hay: "업무 프로그램 엑셀 자동화 관리자 주문 취합 결과지 출력 발주서" },
     ...makeExtras.map((m) => ({ kind: "서비스" as const, title: m.title, desc: m.lead, href: "/make", hay: [m.metaDescription, ...m.scope.flatMap((g) => g.items), ...m.forWhom].join(" ") })),
-    { kind: "서비스", title: threeMeta.title, desc: threeMeta.lead, href: "/3d", hay: ["3D 쓰리디 견적 컨피규레이터 쇼룸 가구 중문 인테리어 셀프 인테리어", threeMeta.metaDescription, ...threeScope.flatMap((g) => g.items), ...threeForWhom].join(" ") },
-    ...threeFaq.map((f) => ({ kind: "자주 묻는 질문" as const, title: f.q, desc: f.a, href: "/knowledge/3d-web#faq", hay: threeMeta.title })),
     { kind: "서비스", title: "홈페이지 유지보수", desc: "유지보수, 유지관리, 성능 개선, 고도화, 업체 변경, 보안 업데이트", href: "/maintenance", hay: "유지보수 관리 수정 바이브코딩" },
     ...maintenanceServices.map((s) => ({
       kind: "서비스" as const,
@@ -95,7 +92,6 @@ export function buildSearchIndex(): SearchItem[] {
     { kind: "바로가기", title: "개인정보처리방침", desc: "상담에서 처리하는 개인정보의 항목, 목적, 보유 기간", href: "/privacy", hay: "개인정보 처리방침 약관 보호" },
     { kind: "바로가기", title: "사이트 지킴이", desc: "운영 중인 서비스. 웹사이트가 멈추거나 인증서가 끝나기 전에 알려 줍니다", href: "https://jikimi.gompartner.co.kr/", hay: "Run 운영 서비스 모니터링 점검 지킴이 알림" },
     { kind: "바로가기", title: "거래장부", desc: "운영 중인 서비스. 거래명세서와 미수금을 관리합니다", href: "https://jangbu.gompartner.co.kr/", hay: "Run 운영 서비스 명세서 미수 장부 납품 도매" },
-    { kind: "바로가기", title: "3D 거실 상담 화면", desc: "거실 크기를 정하고 거실장, TV, 소파, 선반, 붙박이장, 중문을 넣어 보고 견적을 받는 인테리어 업체용 화면", href: "/3d/room/", hay: "3D 인테리어 가구 배치 평면도 치수 견적" },
   ];
   const byHref = (h: string) => (h.startsWith("/make") ? "제작" : h.startsWith("/maintenance") ? "유지보수" : h.startsWith("/3d") ? "3D 웹" : "일반");
   for (const i of [...services, ...faqs]) i.sub = byHref(i.href);
